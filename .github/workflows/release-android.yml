@@ -33,6 +33,40 @@ jobs:
         with:
           cache-read-only: true
 
+      # Play "What's new" comes from fastlane/metadata/android/<locale>/changelogs/<versionCode>.txt,
+      # the layout F-Droid reads too. Picked by exact versionCode, never "latest file": a forgotten
+      # changelog must fail the release, not silently re-ship the previous version's notes.
+      # Runs first so a missing changelog fails before the expensive build.
+      - name: Collect Play release notes
+        env:
+          VERSION: ${{ inputs.app_version }}
+        run: |
+          # Must match versionNameToCode() in androidApp/build.gradle.kts.
+          IFS=. read -r MAJOR MINOR PATCH <<< "$VERSION"
+          CODE=$((10#$MAJOR * 10000 + 10#$MINOR * 100 + 10#$PATCH))
+          if [[ ! -f "fastlane/metadata/android/en-US/changelogs/$CODE.txt" ]]; then
+            echo "::error::Missing fastlane/metadata/android/en-US/changelogs/$CODE.txt for version $VERSION."
+            exit 1
+          fi
+          mkdir -p whatsnew
+          for FILE in fastlane/metadata/android/*/changelogs/"$CODE".txt; do
+            LOCALE=$(basename "$(dirname "$(dirname "$FILE")")")
+            # Play rejects release notes over 500 characters per language.
+            CHARS=$(wc -m < "$FILE")
+            if (( CHARS > 500 )); then
+              echo "::error file=$FILE::$CHARS characters, Play allows at most 500."
+              exit 1
+            fi
+            cp "$FILE" "whatsnew/whatsnew-$LOCALE"
+            echo "Release notes for $LOCALE: $FILE"
+          done
+
+      - name: Upload release notes
+        uses: actions/upload-artifact@v7
+        with:
+          name: whatsnew
+          path: whatsnew/
+
       # Proves to the backend's client-version gate that this artifact really is the version it
       # claims. The secret stays here; only the derived token is baked into the AAB, so extracting
       # a released build yields a token for that one version and nothing else. `printf`, not `echo`:
@@ -106,6 +140,12 @@ jobs:
         with:
           name: appbundle
 
+      - name: Download release notes from build
+        uses: actions/download-artifact@v8
+        with:
+          name: whatsnew
+          path: whatsnew
+
       - name: Build Changelog
         id: github_release
         uses: mikepenz/release-changelog-builder-action@v6
@@ -151,10 +191,11 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Deploy to Play Store Internal
+      - name: Deploy to Play Store
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_STORE_SERVICE_ACCOUNT_JSON }}
           packageName: de.tabmates.androidapp
           releaseFiles: androidApp-release.aab
           track: internal
+          whatsNewDirectory: whatsnew/
