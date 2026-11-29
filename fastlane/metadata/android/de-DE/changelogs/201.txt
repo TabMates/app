@@ -1,0 +1,6 @@
+Version 0.2.1:
+* Gruppenmitglieder sind jetzt sortiert: du zuerst, dann A-Z
+* Mehrere Platzhalter beim Erstellen einer Gruppe lassen sich einfacher hinzufügen
+* Behoben: Übernommene Platzhalter erscheinen jetzt auf allen Geräten
+* Gruppenänderungen werden zuverlässiger synchronisiert
+* Aktualisiert für Android 17

@@ -1,0 +1,6 @@
+Version 0.2.1:
+* Group members are now sorted: you first, then A-Z
+* Adding several placeholders when creating a group is easier
+* Fixed: claimed placeholders now show up on all devices
+* Group changes sync more reliably
+* Updated for Android 17
