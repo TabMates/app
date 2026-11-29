@@ -180,6 +180,7 @@ common
 - **Format:** `./gradlew ktlintFormat`. CI runs `ktlintCheck :build-logic:convention:ktlintCheck`.
 - **Fast verify:** compile only touched modules, e.g. `./gradlew :features:tabgroup:domain:compileKotlinJvm`. Full Android build: `./gradlew :androidApp:assembleDebug`.
 - **Tests:** `./gradlew allTests` (all targets) or narrower, e.g. `:androidApp:testDebugUnitTest`.
+- **Release:** push tag `vX.Y.Z`; `release-pipeline.yml` builds, creates the GitHub Release, uploads to the Play **production** track (every tag is a public release) and deploys web. First add `fastlane/metadata/android/{en-US,de-DE}/changelogs/<versionCode>.txt` (plain text, ≤500 chars, versionCode = `major*10000 + minor*100 + patch`) — the release fails without en-US. Agents draft these on request from `git log <lastTag>..HEAD`; the user reviews before tagging.
 - **Compiler warnings:** CI checks build log against `.github/compiler-warnings-baseline.txt` via `.github/check-compiler-warnings.sh` — new warnings fail the PR pipeline. Don't introduce any.
 - **CI parity:** `.github/workflows/pr_pipeline.yml` = ktlint + `:androidApp:assembleDebug lintDebug testDebugUnitTest` + `:composeApp:desktopJar` + wasm distribution + `allTests`.
 - **Local Config:** `local.properties` must have `API_KEY`. `CLIENT_BUILD_TOKEN` is optional (see README) — once the backend enables its version gate, native builds without a matching one get `426`.
