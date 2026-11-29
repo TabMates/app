@@ -197,5 +197,5 @@ jobs:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_STORE_SERVICE_ACCOUNT_JSON }}
           packageName: de.tabmates.androidapp
           releaseFiles: androidApp-release.aab
-          track: internal
+          track: production
           whatsNewDirectory: whatsnew/
