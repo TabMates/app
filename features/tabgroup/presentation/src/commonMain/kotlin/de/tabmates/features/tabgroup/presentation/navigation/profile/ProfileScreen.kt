@@ -3,14 +3,12 @@ package de.tabmates.features.tabgroup.presentation.navigation.profile
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
@@ -18,7 +16,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -30,8 +27,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.tabmates.core.designsystem.buttons.TabMatesButton
+import de.tabmates.core.designsystem.buttons.TabMatesButtonStyle
 import de.tabmates.core.designsystem.preview.PreviewThemes
-import de.tabmates.core.designsystem.spacer.HorizontalSpacer
 import de.tabmates.core.designsystem.spacer.VerticalSpacer
 import de.tabmates.core.designsystem.text.SectionLabel
 import de.tabmates.core.designsystem.theme.TabMatesTheme
@@ -220,24 +218,32 @@ internal fun ProfileScreen(
                 // Guests are steered to the upgrade instead: signing out destroys the only way back
                 // into the account, so the safe action gets the emphasis position.
                 if (state.isRegistered) {
-                    TextButton(onClick = onConfirmSignOut) {
-                        Text(text = stringResource(Res.string.profile_sign_out_dialog_confirm))
-                    }
+                    TabMatesButton(
+                        text = stringResource(Res.string.profile_sign_out_dialog_confirm),
+                        onClick = onConfirmSignOut,
+                        style = TabMatesButtonStyle.Text,
+                    )
                 } else {
-                    TextButton(onClick = onUpgradeAccount) {
-                        Text(text = stringResource(Res.string.profile_sign_out_dialog_create_account))
-                    }
+                    TabMatesButton(
+                        text = stringResource(Res.string.profile_sign_out_dialog_create_account),
+                        onClick = onUpgradeAccount,
+                        style = TabMatesButtonStyle.Text,
+                    )
                 }
             },
             dismissButton = {
                 if (state.isRegistered) {
-                    TextButton(onClick = onDismissSignOutDialog) {
-                        Text(text = stringResource(Res.string.profile_sign_out_dialog_dismiss))
-                    }
+                    TabMatesButton(
+                        text = stringResource(Res.string.profile_sign_out_dialog_dismiss),
+                        onClick = onDismissSignOutDialog,
+                        style = TabMatesButtonStyle.Text,
+                    )
                 } else {
-                    TextButton(onClick = onConfirmSignOut) {
-                        Text(text = stringResource(Res.string.profile_sign_out_dialog_confirm))
-                    }
+                    TabMatesButton(
+                        text = stringResource(Res.string.profile_sign_out_dialog_confirm),
+                        onClick = onConfirmSignOut,
+                        style = TabMatesButtonStyle.Text,
+                    )
                 }
             },
         )
@@ -298,7 +304,7 @@ private fun ProfileIdentity(state: ProfileState) {
         Text(
             text = state.username,
             style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.Medium,
             textAlign = TextAlign.Center,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -319,46 +325,30 @@ private fun ProfileIdentity(state: ProfileState) {
 
 @Composable
 private fun SignOutButton(onClick: () -> Unit) {
-    Surface(
+    TabMatesButton(
+        text = stringResource(Res.string.profile_sign_out),
         onClick = onClick,
-        color = MaterialTheme.colorScheme.errorContainer,
-        contentColor = MaterialTheme.colorScheme.onErrorContainer,
-        shape = RoundedCornerShape(16.dp),
+        style = TabMatesButtonStyle.DestructiveSecondary,
         modifier = Modifier.fillMaxWidth(),
-    ) {
-        Row(
-            modifier = Modifier.padding(vertical = 16.dp),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        leadingIcon = {
             Icon(
                 imageVector = vectorResource(Res.drawable.ic_logout),
                 contentDescription = null,
                 modifier = Modifier.size(20.dp),
             )
-            HorizontalSpacer(8.dp)
-            Text(
-                text = stringResource(Res.string.profile_sign_out),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-            )
-        }
-    }
+        },
+    )
 }
 
 @Composable
 private fun DeleteAccountButton(onClick: () -> Unit) {
     // Deliberately understated next to Sign out: a plain error-tinted text button, not a filled card.
-    TextButton(
+    TabMatesButton(
+        text = stringResource(Res.string.profile_delete_account),
         onClick = onClick,
+        style = TabMatesButtonStyle.DestructiveText,
         modifier = Modifier.fillMaxWidth(),
-    ) {
-        Text(
-            text = stringResource(Res.string.profile_delete_account),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.error,
-        )
-    }
+    )
 }
 
 @PreviewThemes

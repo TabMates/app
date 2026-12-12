@@ -87,7 +87,7 @@ fun StatusBanner(
                 modifier =
                     Modifier
                         .weight(1f)
-                        .padding(horizontal = 16.dp, vertical = 6.dp),
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
             )
             trailingContent?.invoke()
         }

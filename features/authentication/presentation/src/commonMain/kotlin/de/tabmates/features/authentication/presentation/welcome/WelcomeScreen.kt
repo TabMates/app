@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -35,7 +36,6 @@ import de.tabmates.core.designsystem.logo.TabMatesLogo
 import de.tabmates.core.designsystem.preview.PreviewAll
 import de.tabmates.core.designsystem.spacer.VerticalSpacer
 import de.tabmates.core.designsystem.theme.TabMatesTheme
-import de.tabmates.core.designsystem.theme.headlineMediumSemiBold
 import de.tabmates.features.authentication.presentation.navigation.EnvironmentSettings
 import de.tabmates.features.authentication.presentation.navigation.Login
 import de.tabmates.features.authentication.presentation.navigation.Register
@@ -51,7 +51,7 @@ import tabmatesapp.features.authentication.presentation.generated.resources.logi
 import tabmatesapp.features.authentication.presentation.generated.resources.welcome_button_environment
 import tabmatesapp.features.authentication.presentation.generated.resources.welcome_button_guest
 import tabmatesapp.features.authentication.presentation.generated.resources.welcome_button_register
-import tabmatesapp.features.authentication.presentation.generated.resources.welcome_title_prefix
+import tabmatesapp.features.authentication.presentation.generated.resources.welcome_tagline
 
 @Composable
 fun WelcomeScreenRoot(
@@ -143,20 +143,20 @@ fun TwoPane(
             modifier = Modifier.weight(1f).fillMaxHeight(),
         ) {
             WelcomeTitle()
-            VerticalSpacer(16.dp)
+            VerticalSpacer(32.dp)
             TabMatesButton(
                 onClick = onRegisterClick,
                 text = stringResource(Res.string.welcome_button_register),
                 modifier = Modifier.widthIn(max = 300.dp).fillMaxWidth(),
             )
-            VerticalSpacer(16.dp)
+            VerticalSpacer(12.dp)
             TabMatesButton(
                 onClick = onLoginClick,
                 style = TabMatesButtonStyle.Secondary,
                 text = stringResource(Res.string.login),
                 modifier = Modifier.widthIn(max = 300.dp).fillMaxWidth(),
             )
-            VerticalSpacer(16.dp)
+            VerticalSpacer(4.dp)
             TabMatesButton(
                 onClick = onGuestClick,
                 style = TabMatesButtonStyle.Text,
@@ -183,22 +183,22 @@ private fun SinglePane(
         modifier = modifier.fillMaxSize().scrollable(rememberScrollState(), Orientation.Vertical),
     ) {
         Logo()
-        VerticalSpacer(16.dp)
+        VerticalSpacer(24.dp)
         WelcomeTitle()
-        VerticalSpacer(16.dp)
+        VerticalSpacer(32.dp)
         TabMatesButton(
             onClick = onRegisterClick,
             text = stringResource(Res.string.welcome_button_register),
             modifier = Modifier.widthIn(max = 300.dp).fillMaxWidth(),
         )
-        VerticalSpacer(16.dp)
+        VerticalSpacer(12.dp)
         TabMatesButton(
             onClick = onLoginClick,
             style = TabMatesButtonStyle.Secondary,
             text = stringResource(Res.string.login),
             modifier = Modifier.widthIn(max = 300.dp).fillMaxWidth(),
         )
-        VerticalSpacer(16.dp)
+        VerticalSpacer(4.dp)
         TabMatesButton(
             onClick = onGuestClick,
             style = TabMatesButtonStyle.Text,
@@ -244,7 +244,7 @@ private fun EnvironmentButton(
 private fun Logo(modifier: Modifier = Modifier) {
     Box(
         contentAlignment = Alignment.Center,
-        modifier = modifier.sizeIn(maxWidth = 140.dp, maxHeight = 140.dp),
+        modifier = modifier.sizeIn(maxWidth = 96.dp, maxHeight = 96.dp),
     ) {
         TabMatesLogo(modifier = Modifier.fillMaxSize())
     }
@@ -254,17 +254,19 @@ private fun Logo(modifier: Modifier = Modifier) {
 private fun WelcomeTitle(modifier: Modifier = Modifier) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = modifier,
+        modifier = modifier.widthIn(max = 300.dp),
     ) {
         Text(
-            text = stringResource(Res.string.welcome_title_prefix),
+            text = stringResource(Res.string.app_name),
             style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Medium,
             textAlign = TextAlign.Center,
         )
+        VerticalSpacer(8.dp)
         Text(
-            text = stringResource(Res.string.app_name),
-            style = MaterialTheme.typography.headlineMediumSemiBold,
-            color = MaterialTheme.colorScheme.primary,
+            text = stringResource(Res.string.welcome_tagline),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
     }

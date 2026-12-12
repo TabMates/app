@@ -110,7 +110,7 @@ fun IconPickerBottomSheet(
                     if (icons.isEmpty()) return@forEach
                     item(key = "header-${cat.key}") {
                         Text(
-                            text = stringResource(cat.titleRes).uppercase(),
+                            text = stringResource(cat.titleRes),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(top = 16.dp, bottom = 8.dp),
@@ -142,7 +142,7 @@ private fun Header() {
         Text(
             text = stringResource(Res.string.create_group_icon_picker_title),
             style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = FontWeight.Medium,
         )
     }
 }
@@ -160,7 +160,7 @@ private fun LivePreview(
             Text(
                 text = stringResource(icon.labelRes),
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Medium,
             )
         },
         supportingContent = {
@@ -301,7 +301,7 @@ private fun IconTile(
             Icon(
                 imageVector = vectorResource(option.drawable),
                 contentDescription = stringResource(option.labelRes),
-                modifier = Modifier.size(22.dp),
+                modifier = Modifier.size(20.dp),
             )
         }
     }

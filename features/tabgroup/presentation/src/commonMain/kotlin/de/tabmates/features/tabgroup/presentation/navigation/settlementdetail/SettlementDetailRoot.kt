@@ -19,7 +19,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,6 +31,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
+import de.tabmates.core.designsystem.buttons.TabMatesButton
+import de.tabmates.core.designsystem.buttons.TabMatesButtonStyle
 import de.tabmates.core.designsystem.spacer.HorizontalSpacer
 import de.tabmates.core.designsystem.spacer.VerticalSpacer
 import de.tabmates.core.designsystem.text.SectionLabel
@@ -167,7 +168,7 @@ private fun SettlementDetailScreen(
         Column(modifier = Modifier.padding(horizontal = 16.dp)) {
             SectionLabel(
                 text = stringResource(Res.string.expense_detail_paid_by_section),
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Medium,
             )
             VerticalSpacer(8.dp)
             ParticipantRow(
@@ -178,7 +179,7 @@ private fun SettlementDetailScreen(
             VerticalSpacer(20.dp)
             SectionLabel(
                 text = stringResource(Res.string.settlement_detail_received_by_section),
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Medium,
             )
             VerticalSpacer(8.dp)
             ParticipantRow(
@@ -223,7 +224,7 @@ private fun HeroSection(
         Text(
             text = title,
             style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = FontWeight.Medium,
         )
         if (isPendingSync) {
             SyncStatusChip()
@@ -231,7 +232,7 @@ private fun HeroSection(
         Text(
             text = amountFormatted,
             style = MaterialTheme.typography.displaySmall,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.Medium,
         )
         Text(
             text = dateText,
@@ -263,7 +264,7 @@ private fun ParticipantRow(
         Text(
             text = name,
             style = MaterialTheme.typography.bodyLarge,
-            fontWeight = if (isRemoved) FontWeight.Normal else FontWeight.SemiBold,
+            fontWeight = if (isRemoved) FontWeight.Normal else FontWeight.Medium,
             fontStyle = if (isRemoved) FontStyle.Italic else FontStyle.Normal,
             color =
                 if (isRemoved) {
@@ -276,7 +277,7 @@ private fun ParticipantRow(
         Text(
             text = trailingValue,
             style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = FontWeight.Medium,
         )
     }
 }
@@ -291,14 +292,18 @@ private fun DeleteConfirmDialog(
         title = { Text(stringResource(Res.string.settlement_detail_delete_dialog_title)) },
         text = { Text(stringResource(Res.string.settlement_detail_delete_dialog_message)) },
         confirmButton = {
-            TextButton(onClick = onConfirm) {
-                Text(stringResource(Res.string.expense_detail_delete_dialog_confirm))
-            }
+            TabMatesButton(
+                text = stringResource(Res.string.expense_detail_delete_dialog_confirm),
+                onClick = onConfirm,
+                style = TabMatesButtonStyle.DestructiveText,
+            )
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(Res.string.expense_detail_delete_dialog_cancel))
-            }
+            TabMatesButton(
+                text = stringResource(Res.string.expense_detail_delete_dialog_cancel),
+                onClick = onDismiss,
+                style = TabMatesButtonStyle.Text,
+            )
         },
     )
 }

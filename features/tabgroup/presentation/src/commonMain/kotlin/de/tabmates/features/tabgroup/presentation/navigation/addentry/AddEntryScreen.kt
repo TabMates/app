@@ -38,7 +38,6 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
@@ -65,6 +64,8 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.NavigationEventTransitionState
 import androidx.navigationevent.compose.NavigationEventHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import de.tabmates.core.designsystem.buttons.TabMatesButton
+import de.tabmates.core.designsystem.buttons.TabMatesButtonStyle
 import de.tabmates.core.designsystem.spacer.HorizontalSpacer
 import de.tabmates.core.designsystem.spacer.VerticalSpacer
 import de.tabmates.core.designsystem.textfields.TabMatesTextField
@@ -158,24 +159,20 @@ fun AddEntryRoot(
             navigationAction = TopBarAction.Back,
             onNavigationClick = viewModel::onSplitDismiss,
         ) {
-            TextButton(onClick = viewModel::onSplitConfirm) {
-                Text(
-                    text = stringResource(Res.string.split_screen_done),
-                    fontWeight = FontWeight.SemiBold,
-                )
-            }
+            TabMatesButton(
+                text = stringResource(Res.string.split_screen_done),
+                onClick = viewModel::onSplitConfirm,
+                style = TabMatesButtonStyle.Text,
+            )
         }
     } else {
         TopBarActions(navKey) {
-            TextButton(
+            TabMatesButton(
+                text = stringResource(Res.string.add_entry_save),
                 onClick = viewModel::onSaveClick,
+                style = TabMatesButtonStyle.Text,
                 enabled = !state.isSubmitting,
-            ) {
-                Text(
-                    text = stringResource(Res.string.add_entry_save),
-                    fontWeight = FontWeight.SemiBold,
-                )
-            }
+            )
         }
     }
 
@@ -431,11 +428,11 @@ private fun AmountInput(
         val amountTextStyle =
             MaterialTheme.typography.displayMedium.copy(
                 color = MaterialTheme.colorScheme.onSurface,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Medium,
                 textAlign = TextAlign.Center,
             )
         val symbolStyle =
-            MaterialTheme.typography.displayMedium.copy(fontWeight = FontWeight.SemiBold)
+            MaterialTheme.typography.displayMedium.copy(fontWeight = FontWeight.Medium)
         val symbolWidth = rememberTextWidth(symbol.ifEmpty { " " }, symbolStyle)
         BoxWithConstraints(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
@@ -708,7 +705,7 @@ private fun PaidByPickerSheet(
                         stringResource(Res.string.add_entry_paid_by_sheet_title)
                     },
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Medium,
             )
             VerticalSpacer(12.dp)
             members.forEach { member ->
@@ -720,12 +717,12 @@ private fun PaidByPickerSheet(
                 )
             }
             VerticalSpacer(8.dp)
-            TextButton(
+            TabMatesButton(
+                text = stringResource(Res.string.add_entry_paid_by_sheet_done),
                 onClick = onDismiss,
+                style = TabMatesButtonStyle.Text,
                 modifier = Modifier.align(Alignment.End),
-            ) {
-                Text(stringResource(Res.string.add_entry_paid_by_sheet_done))
-            }
+            )
         }
     }
 }
@@ -769,19 +766,21 @@ internal fun DatePickerSheet(
     DatePickerDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            TextButton(
+            TabMatesButton(
+                text = stringResource(Res.string.add_entry_date_confirm),
                 onClick = {
                     val selected = pickerState.selectedDateMillis ?: initialEpochMillis
                     onConfirm(selected)
                 },
-            ) {
-                Text(stringResource(Res.string.add_entry_date_confirm))
-            }
+                style = TabMatesButtonStyle.Text,
+            )
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(Res.string.add_entry_date_cancel))
-            }
+            TabMatesButton(
+                text = stringResource(Res.string.add_entry_date_cancel),
+                onClick = onDismiss,
+                style = TabMatesButtonStyle.Text,
+            )
         },
     ) {
         DatePicker(state = pickerState)

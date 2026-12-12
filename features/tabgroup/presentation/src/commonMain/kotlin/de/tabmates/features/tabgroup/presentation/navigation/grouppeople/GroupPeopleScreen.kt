@@ -14,17 +14,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -36,6 +33,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.tabmates.core.designsystem.buttons.TabMatesButton
+import de.tabmates.core.designsystem.buttons.TabMatesButtonStyle
 import de.tabmates.core.designsystem.spacer.HorizontalSpacer
 import de.tabmates.core.designsystem.spacer.VerticalSpacer
 import de.tabmates.core.presentation.share.LinkShareResult
@@ -253,14 +252,20 @@ private fun RemoveDialog(
         title = { Text(stringResource(Res.string.group_people_remove_dialog_title, target.name)) },
         text = { Text(message) },
         confirmButton = {
-            TextButton(onClick = onConfirm, enabled = !isRemoving) {
-                Text(stringResource(Res.string.group_people_remove_dialog_confirm))
-            }
+            TabMatesButton(
+                text = stringResource(Res.string.group_people_remove_dialog_confirm),
+                onClick = onConfirm,
+                style = TabMatesButtonStyle.DestructiveText,
+                enabled = !isRemoving,
+            )
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, enabled = !isRemoving) {
-                Text(stringResource(Res.string.group_people_remove_dialog_cancel))
-            }
+            TabMatesButton(
+                text = stringResource(Res.string.group_people_remove_dialog_cancel),
+                onClick = onDismiss,
+                style = TabMatesButtonStyle.Text,
+                enabled = !isRemoving,
+            )
         },
     )
 }
@@ -331,7 +336,7 @@ private fun InviteLinkCard(
                 Text(
                     text = stringResource(Res.string.groups_detail_invite_link_title),
                     style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = FontWeight.Medium,
                     modifier = Modifier.weight(1f),
                 )
                 IconButton(onClick = onRotate) {
@@ -351,18 +356,22 @@ private fun InviteLinkCard(
             )
             VerticalSpacer(12.dp)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { announce(linkSharer.copy(inviteUrl)) }) {
-                    Icon(
-                        imageVector = vectorResource(Res.drawable.ic_content_copy),
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp),
-                    )
-                    HorizontalSpacer(6.dp)
-                    Text(stringResource(Res.string.groups_detail_invite_copy))
-                }
-                FilledTonalButton(onClick = { announce(linkSharer.share(inviteUrl)) }) {
-                    Text(stringResource(Res.string.groups_detail_invite_share))
-                }
+                TabMatesButton(
+                    text = stringResource(Res.string.groups_detail_invite_copy),
+                    onClick = { announce(linkSharer.copy(inviteUrl)) },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = vectorResource(Res.drawable.ic_content_copy),
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    },
+                )
+                TabMatesButton(
+                    text = stringResource(Res.string.groups_detail_invite_share),
+                    onClick = { announce(linkSharer.share(inviteUrl)) },
+                    style = TabMatesButtonStyle.Secondary,
+                )
             }
         }
     }

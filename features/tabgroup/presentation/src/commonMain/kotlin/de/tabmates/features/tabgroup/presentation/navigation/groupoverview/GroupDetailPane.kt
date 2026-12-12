@@ -1,14 +1,18 @@
 package de.tabmates.features.tabgroup.presentation.navigation.groupoverview
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -16,15 +20,12 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -51,10 +52,14 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass.Companion.WIDTH_DP_MEDIUM_LOWER_BOUND
+import de.tabmates.core.designsystem.buttons.TabMatesButton
+import de.tabmates.core.designsystem.buttons.TabMatesButtonStyle
+import de.tabmates.core.designsystem.shape.ReceiptShape
 import de.tabmates.core.designsystem.spacer.HorizontalSpacer
 import de.tabmates.core.designsystem.spacer.VerticalSpacer
 import de.tabmates.core.designsystem.theme.extended
@@ -304,15 +309,15 @@ private fun DetailHeader(
                 iconKey = item.iconKey,
                 colorKey = item.colorKey,
                 size = 48.dp,
-                cornerRadius = 14.dp,
-                iconSize = 26.dp,
+                cornerRadius = 16.dp,
+                iconSize = 24.dp,
             )
             HorizontalSpacer(12.dp)
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = item.title,
                     style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = FontWeight.Medium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -360,24 +365,25 @@ private fun HeaderActions(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        OutlinedButton(
+        TabMatesButton(
+            text = stringResource(Res.string.groups_detail_invite),
             onClick = onInviteClick,
+            style = TabMatesButtonStyle.Secondary,
             modifier = Modifier.weight(1f, fill = false),
-        ) {
-            Icon(
-                imageVector = vectorResource(Res.drawable.ic_person_add),
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-            )
-            HorizontalSpacer(8.dp)
-            Text(stringResource(Res.string.groups_detail_invite))
-        }
-        FilledTonalButton(
+            leadingIcon = {
+                Icon(
+                    imageVector = vectorResource(Res.drawable.ic_person_add),
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
+            },
+        )
+        TabMatesButton(
+            text = stringResource(Res.string.groups_detail_add_entry),
             onClick = onAddEntryClick,
+            style = TabMatesButtonStyle.Primary,
             modifier = Modifier.weight(1f, fill = false),
-        ) {
-            Text("+ ${stringResource(Res.string.groups_detail_add_entry)}")
-        }
+        )
     }
 }
 
@@ -504,7 +510,7 @@ private fun ExpenseRow(
             Modifier
                 .fillMaxWidth()
                 .clickable(onClick = onClick)
-                .padding(horizontal = 24.dp, vertical = 10.dp),
+                .padding(horizontal = 24.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         EntryIcon(Res.drawable.ic_restaurant)
@@ -514,7 +520,7 @@ private fun ExpenseRow(
                 Text(
                     text = expense.title,
                     style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = FontWeight.Medium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
@@ -583,7 +589,7 @@ private fun ExpenseRow(
                     Text(
                         text = "$sign${shareAmountLabel(abs(net), expense, item, currency, ratesByCurrency)}",
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = FontWeight.Medium,
                         color = netColor,
                     )
                 }
@@ -607,21 +613,17 @@ private fun IncomeRow(
             Modifier
                 .fillMaxWidth()
                 .clickable(onClick = onClick)
-                .padding(horizontal = 24.dp, vertical = 10.dp),
+                .padding(horizontal = 24.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        EntryIcon(
-            icon = Res.drawable.ic_redeem,
-            containerColor = MaterialTheme.colorScheme.extended.positiveContainer,
-            contentColor = MaterialTheme.colorScheme.extended.onPositiveContainer,
-        )
+        EntryIcon(icon = Res.drawable.ic_redeem)
         HorizontalSpacer(12.dp)
         Column(modifier = Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = income.title,
                     style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = FontWeight.Medium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
@@ -690,7 +692,7 @@ private fun IncomeRow(
                     Text(
                         text = "$sign${shareAmountLabel(abs(net), income, item, currency, ratesByCurrency)}",
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = FontWeight.Medium,
                         color = netColor,
                     )
                 }
@@ -714,8 +716,6 @@ private fun SettlementRow(
     // Direction colors mirror the balance stat card: money in = positive, money out = negative,
     // settlements between other members = neutral settled.
     val subtitle: String
-    val iconContainerColor: Color
-    val iconContentColor: Color
     val amountColor: Color
     val amountPrefix: String
     when (currentUserId) {
@@ -725,8 +725,6 @@ private fun SettlementRow(
                     Res.string.groups_detail_settlement_you_paid,
                     recipientName.ifEmpty { "?" },
                 )
-            iconContainerColor = extended.negativeContainer
-            iconContentColor = extended.onNegativeContainer
             amountColor = extended.negative
             amountPrefix = "−"
         }
@@ -737,8 +735,6 @@ private fun SettlementRow(
                     Res.string.groups_detail_settlement_paid_you,
                     payerName.ifEmpty { "?" },
                 )
-            iconContainerColor = extended.positiveContainer
-            iconContentColor = extended.onPositiveContainer
             amountColor = extended.positive
             amountPrefix = "+"
         }
@@ -750,8 +746,6 @@ private fun SettlementRow(
                     payerName.ifEmpty { "?" },
                     recipientName.ifEmpty { "?" },
                 )
-            iconContainerColor = extended.settledContainer
-            iconContentColor = extended.onSettledContainer
             amountColor = MaterialTheme.colorScheme.onSurface
             amountPrefix = ""
         }
@@ -764,19 +758,14 @@ private fun SettlementRow(
                 .padding(horizontal = 24.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        EntryIcon(
-            icon = Res.drawable.ic_swap_horiz,
-            containerColor = iconContainerColor,
-            contentColor = iconContentColor,
-        )
+        EntryIcon(icon = Res.drawable.ic_swap_horiz)
         HorizontalSpacer(12.dp)
         Column(modifier = Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = settlement.title,
                     style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = amountColor,
+                    fontWeight = FontWeight.Medium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
@@ -796,7 +785,7 @@ private fun SettlementRow(
         Text(
             text = "$amountPrefix${entryAmountLabel(settlement, item, currency, ratesByCurrency)}",
             style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = FontWeight.Medium,
             color = amountColor,
         )
     }
@@ -874,7 +863,7 @@ private fun EntryIcon(
         modifier =
             Modifier
                 .size(40.dp)
-                .background(containerColor, RoundedCornerShape(10.dp)),
+                .background(containerColor, RoundedCornerShape(12.dp)),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
@@ -907,12 +896,12 @@ private fun BalancesTab(
         VerticalSpacer(16.dp)
         BalanceHero(item = item)
         if (hasOutstandingDebts) {
-            Button(
+            TabMatesButton(
+                text = stringResource(Res.string.settle_up_action),
                 onClick = onSettleUpClick,
+                style = TabMatesButtonStyle.Primary,
                 modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(stringResource(Res.string.settle_up_action))
-            }
+            )
         }
         val otherMembers = members.filter { it.userId != currentUserId }
         if (!hasOutstandingDebts && otherMembers.isEmpty()) {
@@ -934,67 +923,42 @@ private fun BalancesTab(
 @Composable
 private fun BalanceHero(item: GroupOverviewItem) {
     val extended = MaterialTheme.colorScheme.extended
-    val (title, value, container, onContainer) =
-        when (item.balance) {
-            is GroupBalance.Owed -> {
-                HeroPalette(
-                    title = stringResource(Res.string.groups_detail_youre_owed),
-                    value = formatSignedAmount(item, item.balance.amount, AmountSign.Positive),
-                    container = extended.positive,
-                    onContainer = MaterialTheme.colorScheme.surface,
-                )
-            }
-
-            is GroupBalance.Owe -> {
-                HeroPalette(
-                    title = stringResource(Res.string.groups_detail_you_owe),
-                    value = formatSignedAmount(item, item.balance.amount, AmountSign.Negative),
-                    container = extended.negative,
-                    onContainer = MaterialTheme.colorScheme.surface,
-                )
-            }
-
-            GroupBalance.Settled -> {
-                HeroPalette(
-                    title = stringResource(Res.string.groups_status_settled),
-                    value = stringResource(Res.string.groups_status_settled),
-                    container = extended.settledContainer,
-                    onContainer = extended.onSettledContainer,
-                )
-            }
+    val title: String
+    val value: String
+    val valueColor: Color
+    when (item.balance) {
+        is GroupBalance.Owed -> {
+            title = stringResource(Res.string.groups_detail_youre_owed)
+            value = formatSignedAmount(item, item.balance.amount, AmountSign.Positive)
+            valueColor = extended.positive
         }
-    Card(
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = container, contentColor = onContainer),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(modifier = Modifier.padding(20.dp)) {
-            Text(text = title, style = MaterialTheme.typography.bodyMedium)
-            VerticalSpacer(4.dp)
-            Text(
-                text = value,
-                style = MaterialTheme.typography.headlineLarge,
-                fontWeight = FontWeight.SemiBold,
-            )
-            VerticalSpacer(4.dp)
-            Text(
-                text =
-                    stringResource(
-                        Res.string.groups_detail_across_people,
-                        (item.memberCount - 1).coerceAtLeast(0),
-                    ),
-                style = MaterialTheme.typography.bodySmall,
-            )
+
+        is GroupBalance.Owe -> {
+            title = stringResource(Res.string.groups_detail_you_owe)
+            value = formatSignedAmount(item, item.balance.amount, AmountSign.Negative)
+            valueColor = extended.negative
+        }
+
+        GroupBalance.Settled -> {
+            title = stringResource(Res.string.groups_status_settled)
+            value = stringResource(Res.string.groups_status_settled)
+            valueColor = MaterialTheme.colorScheme.onSurface
         }
     }
+    StatCard(
+        title = title,
+        value = value,
+        valueStyle = MaterialTheme.typography.headlineLarge,
+        valueColor = valueColor,
+        caption =
+            stringResource(
+                Res.string.groups_detail_across_people,
+                (item.memberCount - 1).coerceAtLeast(0),
+            ),
+        isReceipt = true,
+        modifier = Modifier.fillMaxWidth(),
+    )
 }
-
-private data class HeroPalette(
-    val title: String,
-    val value: String,
-    val container: Color,
-    val onContainer: Color,
-)
 
 @Composable
 private fun PerPersonRow(
@@ -1032,16 +996,17 @@ private fun PerPersonRow(
         }
     Card(
         onClick = onClick,
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(16.dp),
         colors =
             CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                contentColor = MaterialTheme.colorScheme.onSurface,
             ),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             UserAvatar(initials = participant.initials)
@@ -1050,18 +1015,19 @@ private fun PerPersonRow(
                 Text(
                     text = participant.username,
                     style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = FontWeight.Medium,
                 )
                 Text(
                     text = verb,
                     style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             if (amountText != null) {
                 Text(
                     text = amountText,
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = FontWeight.Medium,
                     color = amountColor,
                 )
             }
@@ -1096,39 +1062,33 @@ private fun StatCardsRow(
         }
     val balanceColor =
         when (item.balance) {
-            is GroupBalance.Owed -> extended.positiveContainer
-            is GroupBalance.Owe -> extended.negativeContainer
-            GroupBalance.Settled -> extended.settledContainer
-        }
-    val balanceTextColor =
-        when (item.balance) {
-            is GroupBalance.Owed -> extended.onPositiveContainer
-            is GroupBalance.Owe -> extended.onNegativeContainer
-            GroupBalance.Settled -> extended.onSettledContainer
+            is GroupBalance.Owed -> extended.positive
+            is GroupBalance.Owe -> extended.negative
+            GroupBalance.Settled -> MaterialTheme.colorScheme.onSurface
         }
     Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = modifier.fillMaxWidth().height(IntrinsicSize.Min),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         StatCard(
             title = balanceTitle,
             value = balanceValue,
+            valueColor = balanceColor,
             caption =
                 stringResource(
                     Res.string.groups_detail_across_people,
                     (item.memberCount - 1).coerceAtLeast(0),
                 ),
-            container = balanceColor,
-            onContainer = balanceTextColor,
-            modifier = Modifier.weight(1f),
+            isReceipt = true,
+            modifier = Modifier.weight(1f).fillMaxHeight(),
         )
         StatCard(
             title = stringResource(Res.string.groups_detail_total_spent),
             value = formatAmount(item, item.totalSpent),
+            valueColor = MaterialTheme.colorScheme.onSurface,
+            valueStyle = MaterialTheme.typography.titleLarge,
             caption = expenseCaption(item.expenseCount),
-            container = MaterialTheme.colorScheme.surfaceVariant,
-            onContainer = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).fillMaxHeight(),
         )
     }
 }
@@ -1137,37 +1097,44 @@ private fun StatCardsRow(
 private fun StatCard(
     title: String,
     value: String,
+    valueColor: Color,
     caption: String,
-    container: Color,
-    onContainer: Color,
     modifier: Modifier = Modifier,
+    valueStyle: TextStyle = MaterialTheme.typography.headlineSmall,
+    isReceipt: Boolean = false,
 ) {
-    Card(
-        shape = RoundedCornerShape(16.dp),
-        colors =
-            CardDefaults.cardColors(
-                containerColor = container,
-                contentColor = onContainer,
-            ),
+    Surface(
+        shape = if (isReceipt) ReceiptShape() else RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = modifier,
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier =
+                Modifier.padding(
+                    start = 16.dp,
+                    top = 16.dp,
+                    end = 16.dp,
+                    bottom = 16.dp + if (isReceipt) ReceiptShape.TEETH_DEPTH else 0.dp,
+                ),
         ) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             VerticalSpacer(4.dp)
             Text(
                 text = value,
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.SemiBold,
+                style = valueStyle,
+                fontWeight = FontWeight.Medium,
+                color = valueColor,
             )
             VerticalSpacer(4.dp)
             Text(
                 text = caption,
                 style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }

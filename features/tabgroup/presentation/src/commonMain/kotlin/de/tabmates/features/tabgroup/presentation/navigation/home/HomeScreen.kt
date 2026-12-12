@@ -6,6 +6,7 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -44,6 +45,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.tabmates.core.designsystem.preview.PreviewThemes
+import de.tabmates.core.designsystem.shape.ReceiptShape
 import de.tabmates.core.designsystem.spacer.HorizontalSpacer
 import de.tabmates.core.designsystem.spacer.VerticalSpacer
 import de.tabmates.core.designsystem.theme.TabMatesTheme
@@ -109,7 +111,7 @@ internal fun HomeScreen(
             HomeTopBar()
             VerticalSpacer(8.dp)
             NetBalanceHero(state = state)
-            VerticalSpacer(20.dp)
+            VerticalSpacer(24.dp)
             GroupsHeader(onSeeAllGroups = onSeeAllGroups)
             VerticalSpacer(8.dp)
             if (state.topGroups.isEmpty()) {
@@ -122,7 +124,7 @@ internal fun HomeScreen(
                     )
                 }
             } else {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     state.topGroups.forEach { group ->
                         GroupRow(group = group, onClick = { onGroupClick(group.id) })
                     }
@@ -138,7 +140,7 @@ private fun HomeTopBar() {
     Text(
         text = stringResource(Res.string.home_title),
         style = MaterialTheme.typography.headlineSmall,
-        fontWeight = FontWeight.Bold,
+        fontWeight = FontWeight.Medium,
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
     )
 }
@@ -148,25 +150,37 @@ private fun NetBalanceHero(state: HomeState) {
     val extended = MaterialTheme.colorScheme.extended
     val showLoading = rememberMinimumLoading(state.isLoading)
     val balance = GroupBalance.fromNet(state.netAmount)
-    val (container, content) =
+    val figureColor =
         when {
-            showLoading -> extended.settledContainer to extended.onSettledContainer
-            balance is GroupBalance.Owed -> extended.positiveContainer to extended.onPositiveContainer
-            balance is GroupBalance.Owe -> extended.negativeContainer to extended.onNegativeContainer
-            else -> extended.settledContainer to extended.onSettledContainer
+            showLoading -> MaterialTheme.colorScheme.onSurface
+            balance is GroupBalance.Owed -> extended.positive
+            balance is GroupBalance.Owe -> extended.negative
+            else -> MaterialTheme.colorScheme.onSurface
         }
     Surface(
-        color = container,
-        contentColor = content,
-        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        shape = ReceiptShape(),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(modifier = Modifier.padding(20.dp)) {
-            Text(text = stringResource(Res.string.home_net_balance), style = MaterialTheme.typography.bodyMedium)
+        Column(
+            modifier =
+                Modifier.padding(
+                    start = 20.dp,
+                    top = 20.dp,
+                    end = 20.dp,
+                    bottom = 20.dp + ReceiptShape.TEETH_DEPTH,
+                ),
+        ) {
+            Text(
+                text = stringResource(Res.string.home_net_balance),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             if (showLoading) {
-                NetBalanceHeroPlaceholder(content = content)
+                NetBalanceHeroPlaceholder(content = MaterialTheme.colorScheme.onSurfaceVariant)
             } else {
-                NetBalanceHeroValue(balance = balance, state = state)
+                NetBalanceHeroValue(balance = balance, state = state, figureColor = figureColor)
             }
         }
     }
@@ -194,6 +208,7 @@ private fun rememberMinimumLoading(isLoading: Boolean): Boolean {
 private fun NetBalanceHeroValue(
     balance: GroupBalance,
     state: HomeState,
+    figureColor: Color,
 ) {
     val value =
         when (balance) {
@@ -219,10 +234,15 @@ private fun NetBalanceHeroValue(
     Text(
         text = value,
         style = MaterialTheme.typography.displaySmall,
-        fontWeight = FontWeight.Bold,
+        fontWeight = FontWeight.Medium,
+        color = figureColor,
     )
     VerticalSpacer(4.dp)
-    Text(text = subtitle, style = MaterialTheme.typography.bodySmall)
+    Text(
+        text = subtitle,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 @Composable
@@ -299,7 +319,7 @@ private fun GroupsHeader(onSeeAllGroups: () -> Unit) {
     ) {
         Text(
             text = stringResource(Res.string.home_your_groups),
-            style = MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f),
         )
@@ -307,7 +327,7 @@ private fun GroupsHeader(onSeeAllGroups: () -> Unit) {
             text = stringResource(Res.string.home_see_all),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary,
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = FontWeight.Medium,
             modifier = Modifier.clickable(onClick = onSeeAllGroups),
         )
     }
@@ -319,12 +339,13 @@ private fun GroupRow(
     onClick: () -> Unit,
 ) {
     Surface(
-        color = MaterialTheme.colorScheme.surfaceVariant,
-        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shape = RoundedCornerShape(16.dp),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
-            modifier = Modifier.clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 14.dp),
+            modifier = Modifier.clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             GroupAvatar(iconKey = group.iconKey, colorKey = group.colorKey, size = 44.dp)
@@ -334,7 +355,7 @@ private fun GroupRow(
                     Text(
                         text = group.title,
                         style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = FontWeight.Medium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false),
@@ -393,7 +414,7 @@ private fun GroupBalanceText(group: HomeGroup) {
     Text(
         text = text,
         style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.SemiBold,
+        fontWeight = FontWeight.Medium,
         color = color,
     )
 }
@@ -404,15 +425,20 @@ private fun MemberAvatarStack(initials: List<String>) {
         initials.forEach { value ->
             Surface(
                 shape = CircleShape,
-                color = MaterialTheme.colorScheme.surface,
-                modifier = Modifier.size(26.dp),
+                // Matches the card behind the stack, so each avatar gets a clean ring.
+                color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                modifier = Modifier.size(24.dp),
             ) {
                 Row(
-                    modifier = Modifier.size(26.dp),
+                    modifier = Modifier.size(24.dp),
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    UserAvatar(initials = value, size = 22.dp)
+                    UserAvatar(
+                        initials = value,
+                        size = 20.dp,
+                        textStyle = MaterialTheme.typography.labelSmall,
+                    )
                 }
             }
         }

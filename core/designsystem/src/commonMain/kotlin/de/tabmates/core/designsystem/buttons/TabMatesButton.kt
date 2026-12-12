@@ -78,7 +78,7 @@ enum class TabMatesButtonStyle {
                 colors =
                     ButtonDefaults.buttonColors(
                         containerColor = Color.Transparent,
-                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
                         disabledContainerColor = Color.Transparent,
                         disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
                     ),
@@ -87,7 +87,7 @@ enum class TabMatesButtonStyle {
                         width = 1.dp,
                         color =
                             if (enabled) {
-                                MaterialTheme.colorScheme.outline
+                                MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)
                             } else {
                                 MaterialTheme.colorScheme.outlineVariant
                             },
@@ -127,6 +127,21 @@ enum class TabMatesButtonStyle {
                     ButtonDefaults.buttonColors(
                         containerColor = Color.Transparent,
                         contentColor = MaterialTheme.colorScheme.primary,
+                        disabledContainerColor = Color.Transparent,
+                        disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+                    ),
+                border = null,
+            )
+    },
+
+    DestructiveText {
+        @Composable
+        override fun resolve(enabled: Boolean) =
+            TabMatesButtonConfig(
+                colors =
+                    ButtonDefaults.buttonColors(
+                        containerColor = Color.Transparent,
+                        contentColor = MaterialTheme.colorScheme.error,
                         disabledContainerColor = Color.Transparent,
                         disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
                     ),
@@ -224,6 +239,11 @@ private fun PreviewTabMatesButtons() {
                     style = TabMatesButtonStyle.DestructiveSecondary,
                 )
                 TabMatesButton(text = "Text", onClick = {}, style = TabMatesButtonStyle.Text)
+                TabMatesButton(
+                    text = "Destructive Text",
+                    onClick = {},
+                    style = TabMatesButtonStyle.DestructiveText,
+                )
             }
         }
     }

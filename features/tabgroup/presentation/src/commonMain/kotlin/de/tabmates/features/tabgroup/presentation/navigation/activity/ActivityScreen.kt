@@ -91,7 +91,6 @@ import tabmatesapp.features.tabgroup.presentation.generated.resources.activity_t
 import tabmatesapp.features.tabgroup.presentation.generated.resources.activity_today
 import tabmatesapp.features.tabgroup.presentation.generated.resources.activity_yesterday
 import tabmatesapp.features.tabgroup.presentation.generated.resources.activity_you
-import kotlin.math.abs
 
 @Composable
 fun ActivityRoot(
@@ -133,7 +132,7 @@ internal fun ActivityScreen(
             Text(
                 text = stringResource(Res.string.activity_title),
                 style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.Medium,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             )
         }
@@ -243,7 +242,7 @@ private fun SectionHeader(
             }
 
             is ActivityBucket.OnDate -> {
-                "${monthLabels.getOrNull(bucket.monthIndex).orEmpty()} ${bucket.day}".uppercase()
+                "${monthLabels.getOrNull(bucket.monthIndex).orEmpty()} ${bucket.day}"
             }
         }
     Text(
@@ -262,14 +261,14 @@ private fun ActivityRow(
     item: ActivityItem,
     onClick: (() -> Unit)?,
 ) {
-    val (container, content) = avatarColors(item.colorSeed, item.isDeleted)
+    val (container, content) = avatarColors(item.isDeleted)
     val dimmed = MaterialTheme.colorScheme.onSurfaceVariant
     Row(
         modifier =
             Modifier
                 .fillMaxWidth()
                 .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-                .padding(horizontal = 16.dp, vertical = 10.dp),
+                .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.Top,
     ) {
         UserAvatar(
@@ -486,7 +485,7 @@ private fun actionSentence(
 private fun highlight(value: String): String = "$HIGHLIGHT$value$HIGHLIGHT"
 
 private fun String.withHighlights(): AnnotatedString {
-    val bold = SpanStyle(fontWeight = FontWeight.SemiBold)
+    val bold = SpanStyle(fontWeight = FontWeight.Medium)
     return buildAnnotatedString {
         split(HIGHLIGHT).forEachIndexed { index, part ->
             if (index % 2 == 1) withStyle(bold) { append(part) } else append(part)
@@ -550,18 +549,12 @@ private fun ActivityField.label(): String =
     }
 
 @Composable
-private fun avatarColors(
-    seed: String,
-    isDeleted: Boolean,
-): Pair<Color, Color> {
+private fun avatarColors(isDeleted: Boolean): Pair<Color, Color> {
     val scheme = MaterialTheme.colorScheme
-    if (isDeleted) return scheme.surfaceVariant to scheme.onSurfaceVariant
-    if (seed == "self") return scheme.tertiaryContainer to scheme.onTertiaryContainer
-    val palette =
-        listOf(
-            scheme.secondaryContainer to scheme.onSecondaryContainer,
-            scheme.tertiaryContainer to scheme.onTertiaryContainer,
-            scheme.primaryContainer to scheme.onPrimaryContainer,
-        )
-    return palette[abs(seed.hashCode()) % palette.size]
+    // One neutral tone for every person: the group tiles are the only color in the feed.
+    return if (isDeleted) {
+        scheme.surfaceVariant to scheme.onSurfaceVariant.copy(alpha = 0.6f)
+    } else {
+        scheme.secondaryContainer to scheme.onSecondaryContainer
+    }
 }

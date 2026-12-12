@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <resources>
     <!-- Welcome Screen -->
-    <string name="welcome_title_prefix">Willkommen bei</string>
+    <string name="welcome_tagline">Gemeinsame Ausgaben mit Freunden, Mitbewohnern und Reisegruppen teilen</string>
     <string name="welcome_button_register">Registrieren</string>
     <string name="welcome_button_guest">Als Gast fortfahren</string>
 
@@ -21,7 +21,7 @@
     <string name="error_username_invalid">Der Benutzername muss zwischen 3 und 20 Zeichen lang sein.</string>
 
     <!-- Register Success Screen -->
-    <string name="account_successfully_created">TabMates-Konto erfolgreich erstellt!</string>
+    <string name="account_successfully_created">Konto erstellt</string>
     <string name="verification_email_sent_to_x">Wir haben eine Bestätigungs-E-Mail an %1$s gesendet</string>
     <string name="resend_verification_email">Bestätigungs-E-Mail erneut senden</string>
     <string name="resend_verification_email_cooldown">Erneut senden in %1$s möglich</string>
@@ -47,7 +47,7 @@
     <string name="email_verified_continue">Weiter</string>
 
     <!-- Login -->
-    <string name="login_title">Willkommen zurück</string>
+    <string name="login_title">Anmelden</string>
     <string name="login_title_desc">Melde dich bei deinem TabMates-Konto an</string>
     <string name="login_create_account">Du hast noch kein Konto? </string>
     <string name="login_forgot_password">Passwort vergessen?</string>
@@ -57,14 +57,15 @@
 
     <!-- Forgot Password -->
     <string name="forgot_password">Passwort vergessen?</string>
-    <string name="forgot_password_email_sent_successfully">Wir haben dir erfolgreich einen Link zum Zurücksetzen deines Passworts per E-Mail gesendet</string>
-    <string name="submit">Absenden</string>
+    <string name="forgot_password_email_sent_successfully">Schau in dein Postfach: Dort wartet ein Link zum Zurücksetzen deines Passworts</string>
+    <string name="forgot_password_submit">Link senden</string>
+    <string name="reset_password_submit">Passwort speichern</string>
 
     <!-- Reset Password -->
     <string name="set_new_password">Neues Passwort festlegen</string>
     <string name="new_password">Neues Passwort</string>
     <string name="error_reset_password_token_invalid">Der Link zum Zurücksetzen des Passworts scheint ungültig oder abgelaufen zu sein. Bitte fordere eine neue E-Mail an.</string>
-    <string name="reset_password_successfully">Dein Passwort wurde erfolgreich geändert. Du kannst dich jetzt mit deinem neuen Passwort anmelden.</string>
+    <string name="reset_password_successfully">Passwort geändert. Melde dich mit deinem neuen Passwort an.</string>
     <string name="error_same_password">Das neue Passwort darf nicht mit dem alten übereinstimmen</string>
 
     <!-- Guest Register -->

@@ -18,7 +18,7 @@ import tabmatesapp.features.tabgroup.presentation.generated.resources.sync_statu
 /**
  * Compact pill shown next to an expense title (or a group title) while the entry is a local
  * optimistic write not yet confirmed by the server. Mirrors the owner/pending member badge style,
- * but uses a distinct label ("Not synced") and a tertiary tone to avoid clashing with the
+ * but uses a distinct label ("Not synced") and a neutral tone so it reads as status, not as the
  * invited-not-claimed member "Pending" chip.
  */
 @Composable
