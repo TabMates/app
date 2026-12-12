@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -60,6 +61,7 @@ import de.tabmates.core.presentation.format.AmountSign
 import de.tabmates.features.tabgroup.domain.models.GroupBalance
 import de.tabmates.features.tabgroup.presentation.components.GroupAvatar
 import de.tabmates.features.tabgroup.presentation.components.SyncStatusChip
+import de.tabmates.features.tabgroup.presentation.navigation.creategroup.IconCatalog
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -170,7 +172,7 @@ private fun GroupsHeader(
             Text(
                 text = stringResource(Res.string.groups_title),
                 style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Medium,
                 modifier = Modifier.weight(1f),
             )
             IconButton(onClick = { isSearchActive = true }) {
@@ -202,7 +204,7 @@ private fun SearchField(
                 contentDescription = null,
             )
         },
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(12.dp),
         colors =
             TextFieldDefaults.colors(
                 focusedIndicatorColor = Color.Transparent,
@@ -213,13 +215,20 @@ private fun SearchField(
     )
 }
 
+/**
+ * A person's initials in a circle. Pass the person's user id as [colorSeed] so the same account
+ * always gets the same color, wherever it shows up; without a seed the avatar stays neutral.
+ */
 @Composable
 internal fun UserAvatar(
     initials: String,
     modifier: Modifier = Modifier,
+    colorSeed: String? = null,
     size: Dp = 36.dp,
-    containerColor: Color = MaterialTheme.colorScheme.secondaryContainer,
-    contentColor: Color = MaterialTheme.colorScheme.onSecondaryContainer,
+    containerColor: Color =
+        colorSeed?.let { IconCatalog.avatarColor(it).color } ?: MaterialTheme.colorScheme.secondaryContainer,
+    contentColor: Color =
+        colorSeed?.let { IconCatalog.avatarColor(it).onColor } ?: MaterialTheme.colorScheme.onSecondaryContainer,
     textStyle: TextStyle = MaterialTheme.typography.labelMedium,
 ) {
     Box(
@@ -233,7 +242,7 @@ internal fun UserAvatar(
             text = initials.ifEmpty { "?" },
             style = textStyle,
             color = contentColor,
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = FontWeight.Medium,
         )
     }
 }
@@ -254,7 +263,7 @@ private fun FilterChipsRow(
                 selected = filter == entry,
                 onClick = { onFilterSelected(entry) },
                 label = { Text(entry.label()) },
-                shape = RoundedCornerShape(20.dp),
+                shape = RoundedCornerShape(8.dp),
                 colors =
                     FilterChipDefaults.filterChipColors(
                         selectedContainerColor = MaterialTheme.colorScheme.primary,
@@ -288,7 +297,7 @@ private fun GroupList(
     LazyColumn(
         modifier = modifier,
         contentPadding = contentPadding,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         items(items = items, key = { it.id }) { item ->
             GroupCard(
@@ -315,11 +324,15 @@ private fun GroupCard(
     OutlinedCard(
         onClick = onClick,
         shape = RoundedCornerShape(16.dp),
+        colors =
+            CardDefaults.outlinedCardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+            ),
         border = BorderStroke(1.dp, borderColor),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             GroupAvatar(iconKey = item.iconKey, colorKey = item.colorKey)
@@ -329,7 +342,7 @@ private fun GroupCard(
                     Text(
                         text = item.title,
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = FontWeight.Medium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false),
@@ -396,7 +409,7 @@ private fun BalanceLabel(item: GroupOverviewItem) {
         text = text,
         style = MaterialTheme.typography.titleSmall,
         color = color,
-        fontWeight = FontWeight.SemiBold,
+        fontWeight = FontWeight.Medium,
     )
 }
 

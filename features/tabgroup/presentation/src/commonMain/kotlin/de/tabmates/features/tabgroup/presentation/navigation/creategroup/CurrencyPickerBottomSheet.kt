@@ -165,7 +165,7 @@ private fun PickerHeader(state: CurrencyPickerUiState) {
         Text(
             text = stringResource(Res.string.create_group_currency_picker_title),
             style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = FontWeight.Medium,
         )
         if (state.baseCurrencyCode.isNotEmpty()) {
             state.ratesLastUpdatedAt?.let { lastUpdatedAt ->
@@ -249,7 +249,7 @@ private fun CurrencyRow(
             Text(
                 text = currency.code,
                 style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Medium,
             )
         },
         supportingContent = {
@@ -304,7 +304,8 @@ private fun CurrencyRow(
 
 @Composable
 private fun CurrencyAvatar(currency: Currency) {
-    val (background, content) = avatarColors(currency.code)
+    val background = MaterialTheme.colorScheme.secondaryContainer
+    val content = MaterialTheme.colorScheme.onSecondaryContainer
     Box(
         modifier =
             Modifier
@@ -316,23 +317,9 @@ private fun CurrencyAvatar(currency: Currency) {
             text = currency.nativeSymbol.ifBlank { currency.code.take(1) },
             style = MaterialTheme.typography.titleMedium,
             color = content,
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = FontWeight.Medium,
         )
     }
-}
-
-@Composable
-private fun avatarColors(code: String): Pair<Color, Color> {
-    val scheme = MaterialTheme.colorScheme
-    val palette =
-        listOf(
-            scheme.primaryContainer to scheme.onPrimaryContainer,
-            scheme.tertiaryContainer to scheme.onTertiaryContainer,
-            scheme.secondaryContainer to scheme.onSecondaryContainer,
-            scheme.surfaceVariant to scheme.onSurfaceVariant,
-        )
-    val index = (code.hashCode().rem(palette.size) + palette.size) % palette.size
-    return palette[index]
 }
 
 internal fun filterCurrencies(

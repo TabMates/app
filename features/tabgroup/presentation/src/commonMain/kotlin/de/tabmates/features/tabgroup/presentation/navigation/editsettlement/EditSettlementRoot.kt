@@ -9,7 +9,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -20,6 +19,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
+import de.tabmates.core.designsystem.buttons.TabMatesButton
+import de.tabmates.core.designsystem.buttons.TabMatesButtonStyle
 import de.tabmates.core.designsystem.spacer.VerticalSpacer
 import de.tabmates.core.designsystem.textfields.TabMatesTextField
 import de.tabmates.core.presentation.navigation.TopBarActions
@@ -67,15 +68,12 @@ fun EditSettlementRoot(
     }
 
     TopBarActions(navKey) {
-        TextButton(
+        TabMatesButton(
+            text = stringResource(Res.string.add_entry_save),
             onClick = viewModel::onSaveClick,
+            style = TabMatesButtonStyle.Text,
             enabled = !state.isSubmitting,
-        ) {
-            Text(
-                text = stringResource(Res.string.add_entry_save),
-                fontWeight = FontWeight.SemiBold,
-            )
-        }
+        )
     }
 
     EditSettlementScreen(
@@ -116,7 +114,7 @@ private fun EditSettlementScreen(
                     participantLabel(state.membersById[state.receivedByUserId]),
                 ),
             style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = FontWeight.Medium,
         )
         VerticalSpacer(16.dp)
         TabMatesTextField(

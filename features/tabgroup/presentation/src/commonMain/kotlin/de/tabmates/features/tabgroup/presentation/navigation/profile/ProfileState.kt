@@ -5,6 +5,8 @@ data class ProfileState(
     val username: String = "",
     val email: String = "",
     val initials: String = "",
+    /** Seeds the avatar color, so it matches this account everywhere else. */
+    val userId: String = "",
     // Anonymous users have no password/email to manage.
     val isRegistered: Boolean = true,
     // Set while an anonymous account has asked to become a registered one and the emailed

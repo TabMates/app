@@ -234,4 +234,15 @@ object IconCatalog {
     fun iconOption(key: String?): IconOption? = iconsByCategory.values.flatten().firstOrNull { it.key == key }
 
     fun colorOption(key: String?): IconColorOption = colors.firstOrNull { it.key == key } ?: colors.first()
+
+    /**
+     * The avatar color for an account, picked from the same palette as the group tiles. Seeded by
+     * the user id (never the name, which can change), with a hash spelled out here rather than
+     * [String.hashCode] so every platform lands on the same color for the same person.
+     */
+    fun avatarColor(seed: String): IconColorOption {
+        var hash = 0
+        for (char in seed) hash = 31 * hash + char.code
+        return colors[hash.mod(colors.size)]
+    }
 }

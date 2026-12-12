@@ -6,7 +6,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -106,14 +105,18 @@ private fun DeleteAccountScreen(
             title = { Text(stringResource(Res.string.delete_account_dialog_title)) },
             text = { Text(stringResource(Res.string.delete_account_dialog_message)) },
             confirmButton = {
-                TextButton(onClick = onConfirmDelete) {
-                    Text(stringResource(Res.string.delete_account_dialog_confirm))
-                }
+                TabMatesButton(
+                    text = stringResource(Res.string.delete_account_dialog_confirm),
+                    onClick = onConfirmDelete,
+                    style = TabMatesButtonStyle.DestructiveText,
+                )
             },
             dismissButton = {
-                TextButton(onClick = onDismissDialog) {
-                    Text(stringResource(Res.string.delete_account_dialog_cancel))
-                }
+                TabMatesButton(
+                    text = stringResource(Res.string.delete_account_dialog_cancel),
+                    onClick = onDismissDialog,
+                    style = TabMatesButtonStyle.Text,
+                )
             },
         )
     }

@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import de.tabmates.core.designsystem.theme.extended
 import org.jetbrains.compose.resources.stringResource
 import tabmatesapp.features.tabgroup.presentation.generated.resources.Res
 import tabmatesapp.features.tabgroup.presentation.generated.resources.sync_status_pending_badge
@@ -18,16 +19,16 @@ import tabmatesapp.features.tabgroup.presentation.generated.resources.sync_statu
 /**
  * Compact pill shown next to an expense title (or a group title) while the entry is a local
  * optimistic write not yet confirmed by the server. Mirrors the owner/pending member badge style,
- * but uses a distinct label ("Not synced") and a tertiary tone to avoid clashing with the
- * invited-not-claimed member "Pending" chip.
+ * but uses a distinct label ("Not synced") and the amber pending tone, so unsynced work is easy
+ * to spot and never mistaken for the neutral invited-not-claimed member "Pending" chip.
  */
 @Composable
 fun SyncStatusChip(modifier: Modifier = Modifier) {
     val description = stringResource(Res.string.sync_status_pending_cd)
     Surface(
         shape = RoundedCornerShape(8.dp),
-        color = MaterialTheme.colorScheme.tertiaryContainer,
-        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+        color = MaterialTheme.colorScheme.extended.pendingContainer,
+        contentColor = MaterialTheme.colorScheme.extended.onPendingContainer,
         modifier = modifier.semantics { contentDescription = description },
     ) {
         Text(

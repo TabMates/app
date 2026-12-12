@@ -109,7 +109,7 @@ private fun RegisterGuestScreen(
         )
         VerticalSpacer(16.dp)
         TabMatesButton(
-            modifier = Modifier.widthIn(max = 200.dp).fillMaxWidth(),
+            modifier = Modifier.widthIn(max = 300.dp).fillMaxWidth(),
             text = stringResource(Res.string.welcome_button_guest),
             onClick = onGuestClick,
             isLoading = isRegistering,

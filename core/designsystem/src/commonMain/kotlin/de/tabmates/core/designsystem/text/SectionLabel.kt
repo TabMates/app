@@ -6,7 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 
-/** Small uppercase-style section header (e.g. "ACCOUNT", "RECENT") used across settings/detail screens. */
+/** Small sentence-case section header (e.g. "Account", "Recent") used across settings/detail screens. */
 @Composable
 fun SectionLabel(
     text: String,
@@ -15,7 +15,7 @@ fun SectionLabel(
 ) {
     Text(
         text = text,
-        style = MaterialTheme.typography.labelMedium,
+        style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         fontWeight = fontWeight,
         modifier = modifier,
