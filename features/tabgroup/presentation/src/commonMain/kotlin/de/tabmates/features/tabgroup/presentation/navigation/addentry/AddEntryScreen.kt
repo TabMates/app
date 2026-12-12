@@ -606,7 +606,7 @@ internal fun FieldRow(
         modifier = Modifier.fillMaxWidth(),
     ) {
         ListItem(
-            headlineContent = { Text(value, style = MaterialTheme.typography.bodyLarge) },
+            content = { Text(value, style = MaterialTheme.typography.bodyLarge) },
             overlineContent = {
                 Text(
                     text = label,
@@ -740,7 +740,7 @@ private fun PaidByRow(
     ListItem(
         modifier = Modifier.clickable(onClick = onClick),
         leadingContent = { UserAvatar(initials = participant.initials) },
-        headlineContent = {
+        content = {
             Text(
                 text =
                     if (isCurrentUser) {
