@@ -73,7 +73,7 @@
     <string name="create_group_name_label">Group name</string>
     <string name="create_group_description_placeholder">Description (optional)</string>
     <string name="create_group_default_currency">Default currency</string>
-    <string name="create_group_placeholders_section">PLACEHOLDERS</string>
+    <string name="create_group_placeholders_section">Placeholders</string>
     <string name="create_group_placeholders_caption">Add spots for people now — they can claim them later with an invitation link.</string>
     <string name="create_group_add_placeholder">Add placeholder</string>
     <string name="create_group_placeholder_remove_cd">Remove placeholder</string>
@@ -82,8 +82,8 @@
     <string name="create_group_currency_search_placeholder">Search</string>
     <string name="create_group_currency_clear_search_cd">Clear search</string>
     <string name="create_group_currency_selected_cd">Selected currency</string>
-    <string name="create_group_currency_recent_section">RECENT</string>
-    <string name="create_group_currency_all_section">ALL CURRENCIES</string>
+    <string name="create_group_currency_recent_section">Recent</string>
+    <string name="create_group_currency_all_section">All currencies</string>
     <string name="create_group_error_title_required">Group name is required</string>
     <string name="create_group_error_title_too_long">Group name is too long (max 255 characters)</string>
     <string name="create_group_error_description_too_long">Description is too long (max 1000 characters)</string>
@@ -166,13 +166,13 @@
     <string name="join_group_fallback_title">Join group</string>
     <string name="join_group_invited_by">Invited by %1$s</string>
     <string name="join_group_member_count">%1$d members</string>
-    <string name="join_group_join_as_section">JOIN AS…</string>
+    <string name="join_group_join_as_section">Join as</string>
     <string name="join_group_option_new_member">A new member</string>
     <string name="join_group_option_new_member_caption">Use my account</string>
-    <string name="join_group_option_claim">Claim "%1$s"</string>
+    <string name="join_group_option_claim">Claim “%1$s”</string>
     <string name="join_group_option_claim_caption">Pre-existing placeholder · keeps their share</string>
     <string name="join_group_submit">Join group</string>
-    <string name="join_group_expired_title">Invite link expired.</string>
+    <string name="join_group_expired_title">Invite link expired</string>
     <string name="join_group_expired_caption">Ask the person who invited you for a fresh one.</string>
     <string name="join_group_expired_back_home">Back to home</string>
 
@@ -183,7 +183,7 @@
     <string name="group_settings_description_label">Description</string>
     <string name="group_settings_default_currency">Default currency</string>
     <string name="group_settings_people">People</string>
-    <string name="group_settings_danger_zone">DANGER ZONE</string>
+    <string name="group_settings_danger_zone">Danger zone</string>
     <string name="group_settings_leave_group">Leave group</string>
     <string name="group_settings_leave_caption">You will lose access to expenses in this group.</string>
     <string name="group_settings_leave_dialog_title">Leave group?</string>
@@ -196,8 +196,8 @@
     <string name="group_removed_snackbar">You were removed from %1$s</string>
     <string name="group_removed_snackbar_unnamed">You were removed from a group</string>
     <string name="group_people_title">People</string>
-    <string name="group_people_section_members">MEMBERS</string>
-    <string name="group_people_section_placeholders">PLACEHOLDERS</string>
+    <string name="group_people_section_members">Members</string>
+    <string name="group_people_section_placeholders">Placeholders</string>
     <string name="group_people_placeholders_caption">Add spots for people now — they can claim them later with an invitation link.</string>
     <string name="group_people_add_placeholders">Add placeholder</string>
     <string name="group_people_add_name_placeholder">Placeholder name</string>
@@ -224,7 +224,7 @@
     <string name="add_entry_save">Save</string>
     <string name="add_entry_currency_cd">Change currency</string>
     <string name="add_entry_rate_unavailable">Exchange rate unavailable — saved as entered</string>
-    <string name="add_entry_amount_label">AMOUNT</string>
+    <string name="add_entry_amount_label">Amount</string>
     <string name="add_entry_amount_placeholder">0</string>
     <string name="add_entry_date_confirm">Set</string>
     <string name="add_entry_date_cancel">Cancel</string>
@@ -267,8 +267,8 @@
 
     <string name="expense_detail_edit_cd">Edit</string>
     <string name="expense_detail_delete_cd">Delete</string>
-    <string name="expense_detail_paid_by_section">PAID BY</string>
-    <string name="expense_detail_split_between_section">SPLIT BETWEEN</string>
+    <string name="expense_detail_paid_by_section">Paid by</string>
+    <string name="expense_detail_split_between_section">Split between</string>
     <string name="expense_detail_removed_member">[Removed Member]</string>
     <!-- Shared across split editor, balances and settle-up: someone still in the money, no longer in the group. -->
     <string name="member_label_former">former</string>
@@ -276,19 +276,19 @@
     <string name="expense_detail_delete_dialog_message">This expense will be removed from the group. This cannot be undone.</string>
     <string name="expense_detail_delete_dialog_confirm">Delete</string>
     <string name="expense_detail_delete_dialog_cancel">Cancel</string>
-    <string name="entry_detail_received_by_section">RECEIVED BY</string>
+    <string name="entry_detail_received_by_section">Received by</string>
     <string name="entry_detail_unavailable">This entry no longer exists</string>
     <string name="entry_detail_delete_dialog_title">Delete income?</string>
     <string name="entry_detail_delete_dialog_message">This income will be removed from the group. This cannot be undone.</string>
 
-    <string name="settlement_detail_received_by_section">RECEIVED BY</string>
+    <string name="settlement_detail_received_by_section">Received by</string>
     <string name="settlement_detail_delete_dialog_title">Delete settlement?</string>
     <string name="settlement_detail_delete_dialog_message">This settlement will be removed from the group. This cannot be undone.</string>
     <string name="edit_settlement_title">Edit settlement</string>
 
     <string name="settle_up_title">Settle up</string>
     <string name="settle_up_action">Settle up</string>
-    <string name="settle_up_subtitle">Smart payments that clear the group's debts with the fewest transfers.</string>
+    <string name="settle_up_subtitle">The fewest payments that settle everyone up</string>
     <string name="settle_up_pay_to">Pay %1$s</string>
     <string name="settle_up_record_action">Settle</string>
     <string name="settle_up_recorded">Recorded payment to %1$s</string>
@@ -313,9 +313,9 @@
     <string name="settings_profile_guest">Guest account</string>
     <string name="settings_profile_pending">Confirm your email</string>
     <string name="settings_profile_open">Open profile</string>
-    <string name="profile_section_account">ACCOUNT</string>
-    <string name="settings_section_preferences">PREFERENCES</string>
-    <string name="settings_section_about">ABOUT</string>
+    <string name="profile_section_account">Account</string>
+    <string name="settings_section_preferences">Preferences</string>
+    <string name="settings_section_about">About</string>
     <string name="settings_app_version">Version</string>
     <string name="settings_privacy_policy">Privacy policy</string>
     <string name="settings_privacy_policy_caption">Opens tabmates.de in your browser</string>
@@ -345,13 +345,13 @@
     <string name="home_subtitle_owed">you lent · across %1$d groups</string>
     <string name="home_subtitle_owe">you borrowed · across %1$d groups</string>
     <string name="home_subtitle_settled">you're all settled up</string>
-    <string name="home_your_groups">YOUR GROUPS</string>
+    <string name="home_your_groups">Your groups</string>
     <string name="home_see_all">See all</string>
     <string name="home_empty">No groups yet. Tap + to start one.</string>
 
     <string name="activity_title">Activity</string>
-    <string name="activity_today">TODAY</string>
-    <string name="activity_yesterday">YESTERDAY</string>
+    <string name="activity_today">Today</string>
+    <string name="activity_yesterday">Yesterday</string>
     <string name="activity_you">You</string>
     <string name="activity_empty">No activity yet</string>
 

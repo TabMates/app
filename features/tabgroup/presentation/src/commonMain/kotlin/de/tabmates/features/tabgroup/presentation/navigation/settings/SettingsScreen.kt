@@ -1,5 +1,6 @@
 package de.tabmates.features.tabgroup.presentation.navigation.settings
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,15 +13,12 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -35,6 +33,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.tabmates.core.data.AppBuildInfo
+import de.tabmates.core.designsystem.buttons.TabMatesButton
+import de.tabmates.core.designsystem.buttons.TabMatesButtonStyle
 import de.tabmates.core.designsystem.preview.PreviewThemes
 import de.tabmates.core.designsystem.spacer.HorizontalSpacer
 import de.tabmates.core.designsystem.spacer.VerticalSpacer
@@ -147,7 +147,7 @@ internal fun SettingsScreen(
             Text(
                 text = stringResource(Res.string.settings_title),
                 style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Medium,
             )
             VerticalSpacer(4.dp)
             ProfileCard(
@@ -211,18 +211,8 @@ private fun ProfileCard(
     val openProfileLabel = stringResource(Res.string.settings_profile_open)
     Surface(
         onClick = onClick,
-        color =
-            if (isGuest) {
-                MaterialTheme.colorScheme.tertiaryContainer
-            } else {
-                MaterialTheme.colorScheme.secondaryContainer
-            },
-        contentColor =
-            if (isGuest) {
-                MaterialTheme.colorScheme.onTertiaryContainer
-            } else {
-                MaterialTheme.colorScheme.onSecondaryContainer
-            },
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         shape = RoundedCornerShape(16.dp),
         // Labels the tap without replacing the name and email the row already reads out.
         modifier = modifier.fillMaxWidth().semantics { onClick(label = openProfileLabel, action = null) },
@@ -232,20 +222,6 @@ private fun ProfileCard(
                 UserAvatar(
                     initials = state.initials,
                     size = 56.dp,
-                    // The guest card is already tertiary, so the avatar has to step up a tone or it
-                    // disappears into its own background.
-                    containerColor =
-                        if (isGuest) {
-                            MaterialTheme.colorScheme.tertiary
-                        } else {
-                            MaterialTheme.colorScheme.tertiaryContainer
-                        },
-                    contentColor =
-                        if (isGuest) {
-                            MaterialTheme.colorScheme.onTertiary
-                        } else {
-                            MaterialTheme.colorScheme.onTertiaryContainer
-                        },
                     textStyle = MaterialTheme.typography.titleMedium,
                 )
                 HorizontalSpacer(16.dp)
@@ -253,7 +229,7 @@ private fun ProfileCard(
                     Text(
                         text = state.username,
                         style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.Medium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -262,6 +238,7 @@ private fun ProfileCard(
                         Text(
                             text = subtitle,
                             style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -278,17 +255,12 @@ private fun ProfileCard(
             // so the card would only repeat it.
             if (isGuest && state.pendingMigrationEmail == null) {
                 VerticalSpacer(12.dp)
-                Button(
+                TabMatesButton(
+                    text = stringResource(Res.string.profile_upgrade_account_title),
                     onClick = onUpgradeAccount,
-                    colors =
-                        ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.tertiary,
-                            contentColor = MaterialTheme.colorScheme.onTertiary,
-                        ),
+                    style = TabMatesButtonStyle.Primary,
                     modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text(text = stringResource(Res.string.profile_upgrade_account_title))
-                }
+                )
             }
         }
     }
@@ -335,7 +307,8 @@ private fun ThemeCard(
             ThemeMode.SYSTEM -> stringResource(Res.string.settings_theme_caption_system)
         }
     Surface(
-        color = MaterialTheme.colorScheme.surfaceVariant,
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         shape = RoundedCornerShape(12.dp),
         modifier = Modifier.fillMaxWidth(),
     ) {
@@ -345,14 +318,14 @@ private fun ThemeCard(
                     imageVector = vectorResource(Res.drawable.ic_palette),
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(22.dp),
+                    modifier = Modifier.size(20.dp),
                 )
                 HorizontalSpacer(12.dp)
                 Column {
                     Text(
                         text = stringResource(Res.string.settings_theme),
                         style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = FontWeight.Medium,
                     )
                     Text(
                         text = caption,
@@ -401,18 +374,18 @@ private fun ThemePill(
     modifier: Modifier = Modifier,
 ) {
     val container =
-        if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface
+        if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer
     val content =
         if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
     Surface(
         onClick = onClick,
         color = container,
         contentColor = content,
-        shape = RoundedCornerShape(10.dp),
+        shape = RoundedCornerShape(8.dp),
         modifier = modifier,
     ) {
         Row(
-            modifier = Modifier.padding(vertical = 10.dp),
+            modifier = Modifier.padding(vertical = 8.dp),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -421,7 +394,7 @@ private fun ThemePill(
                 contentDescription = null,
                 modifier = Modifier.size(16.dp),
             )
-            HorizontalSpacer(6.dp)
+            HorizontalSpacer(8.dp)
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelLarge,
@@ -444,26 +417,27 @@ private fun NotificationsCard(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Surface(
-            color = MaterialTheme.colorScheme.surfaceVariant,
+            color = MaterialTheme.colorScheme.surfaceContainerLowest,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             shape = RoundedCornerShape(12.dp),
             modifier = Modifier.fillMaxWidth(),
         ) {
             Row(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
                     imageVector = vectorResource(Res.drawable.ic_notifications),
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(22.dp),
+                    modifier = Modifier.size(20.dp),
                 )
                 HorizontalSpacer(12.dp)
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = stringResource(Res.string.settings_notifications),
                         style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = FontWeight.Medium,
                     )
                     Text(
                         text = stringResource(Res.string.settings_notifications_caption),
@@ -488,9 +462,10 @@ private fun NotificationsCard(
 
 @Composable
 private fun NotificationPermissionBanner(onOpenSettings: () -> Unit) {
+    // An explanation, not an error: it sits in the list as one more settings card.
     Surface(
-        color = MaterialTheme.colorScheme.errorContainer,
-        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         shape = RoundedCornerShape(12.dp),
         modifier = Modifier.fillMaxWidth(),
     ) {
@@ -501,13 +476,14 @@ private fun NotificationPermissionBanner(onOpenSettings: () -> Unit) {
             Text(
                 text = stringResource(Res.string.settings_notifications_blocked),
                 style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            TextButton(
+            TabMatesButton(
+                text = stringResource(Res.string.settings_open_settings),
                 onClick = onOpenSettings,
+                style = TabMatesButtonStyle.Text,
                 modifier = Modifier.align(Alignment.End),
-            ) {
-                Text(stringResource(Res.string.settings_open_settings))
-            }
+            )
         }
     }
 }

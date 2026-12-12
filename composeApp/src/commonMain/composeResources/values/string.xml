@@ -2,7 +2,7 @@
 <resources>
     <string name="back">Back</string>
     <string name="close">Close</string>
-    <string name="create_group">Create Group</string>
+    <string name="create_group">Create group</string>
     <string name="add_entry">Add entry</string>
     <string name="update_dialog_title">Update available</string>
     <string name="update_dialog_message_optional">A new version of TabMates is available. Update now to get the latest features and fixes.</string>
@@ -34,8 +34,8 @@
     <string name="reauth_email_hint">Email</string>
     <string name="reauth_email_locked_hint">Locked so your changes sync to the account that made them</string>
     <string name="reauth_password_hint">Password</string>
-    <string name="reauth_forgot_password">Forgot Password?</string>
-    <string name="reauth_sign_in">Login</string>
+    <string name="reauth_forgot_password">Forgot password?</string>
+    <string name="reauth_sign_in">Log in</string>
     <string name="reauth_unsynced_one">1 change on this device hasn't reached the server yet.</string>
     <string name="reauth_unsynced_other">%1$d changes on this device haven't reached the server yet.</string>
     <string name="reauth_switch_account">Use a different account</string>

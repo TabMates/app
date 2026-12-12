@@ -11,12 +11,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import de.tabmates.core.designsystem.buttons.TabMatesButton
+import de.tabmates.core.designsystem.buttons.TabMatesButtonStyle
 import de.tabmates.core.designsystem.spacer.HorizontalSpacer
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
@@ -58,19 +59,19 @@ internal fun PendingMigrationBanner(
                 Text(
                     text = stringResource(Res.string.profile_upgrade_account_pending_title),
                     style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = FontWeight.Medium,
                 )
             }
             Text(
                 text = stringResource(Res.string.profile_upgrade_account_pending_desc, email),
                 style = MaterialTheme.typography.bodySmall,
             )
-            TextButton(
+            TabMatesButton(
+                text = stringResource(Res.string.profile_upgrade_account_pending_action),
                 onClick = onOpenUpgrade,
+                style = TabMatesButtonStyle.Text,
                 modifier = Modifier.align(Alignment.End),
-            ) {
-                Text(stringResource(Res.string.profile_upgrade_account_pending_action))
-            }
+            )
         }
     }
 }

@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -20,6 +19,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.tabmates.core.designsystem.buttons.TabMatesButton
+import de.tabmates.core.designsystem.buttons.TabMatesButtonStyle
 import de.tabmates.core.designsystem.spacer.VerticalSpacer
 import de.tabmates.features.tabgroup.presentation.navigation.groupoverview.GroupDetailPane
 import org.jetbrains.compose.resources.stringResource
@@ -85,9 +86,11 @@ fun GroupDetailRoot(
                             textAlign = TextAlign.Center,
                         )
                         VerticalSpacer(16.dp)
-                        Button(onClick = onBack) {
-                            Text(stringResource(Res.string.groups_detail_unavailable_action))
-                        }
+                        TabMatesButton(
+                            text = stringResource(Res.string.groups_detail_unavailable_action),
+                            onClick = onBack,
+                            style = TabMatesButtonStyle.Primary,
+                        )
                     }
                 } else {
                     Text(

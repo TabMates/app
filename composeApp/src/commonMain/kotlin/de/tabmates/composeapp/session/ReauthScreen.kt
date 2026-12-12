@@ -14,7 +14,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -174,7 +173,7 @@ private fun ReauthScreen(
             )
             VerticalSpacer(4.dp)
             TabMatesButton(
-                modifier = Modifier.widthIn(max = 200.dp).fillMaxWidth(),
+                modifier = Modifier.widthIn(max = 300.dp).fillMaxWidth(),
                 text = stringResource(Res.string.reauth_sign_in),
                 onClick = onSignInClick,
                 enabled = state.canSubmit,
@@ -183,7 +182,7 @@ private fun ReauthScreen(
         }
 
         TabMatesButton(
-            modifier = Modifier.widthIn(max = 200.dp).fillMaxWidth(),
+            modifier = Modifier.widthIn(max = 300.dp).fillMaxWidth(),
             text =
                 if (state.isGuest) {
                     stringResource(Res.string.reauth_start_over)
@@ -201,14 +200,18 @@ private fun ReauthScreen(
             title = { Text(text = stringResource(Res.string.reauth_dialog_title)) },
             text = { Text(text = switchAccountDialogText(state.pendingWriteCount)) },
             confirmButton = {
-                TextButton(onClick = onConfirmSwitchAccount) {
-                    Text(text = stringResource(Res.string.reauth_dialog_confirm))
-                }
+                TabMatesButton(
+                    text = stringResource(Res.string.reauth_dialog_confirm),
+                    onClick = onConfirmSwitchAccount,
+                    style = TabMatesButtonStyle.Text,
+                )
             },
             dismissButton = {
-                TextButton(onClick = onDismissSwitchAccountDialog) {
-                    Text(text = stringResource(Res.string.reauth_dialog_dismiss))
-                }
+                TabMatesButton(
+                    text = stringResource(Res.string.reauth_dialog_dismiss),
+                    onClick = onDismissSwitchAccountDialog,
+                    style = TabMatesButtonStyle.Text,
+                )
             },
         )
     }

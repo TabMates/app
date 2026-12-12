@@ -36,8 +36,8 @@ import org.koin.compose.viewmodel.koinViewModel
 import tabmatesapp.features.authentication.presentation.generated.resources.Res
 import tabmatesapp.features.authentication.presentation.generated.resources.forgot_password
 import tabmatesapp.features.authentication.presentation.generated.resources.forgot_password_email_sent_successfully
+import tabmatesapp.features.authentication.presentation.generated.resources.forgot_password_submit
 import tabmatesapp.features.authentication.presentation.generated.resources.register_email_hint
-import tabmatesapp.features.authentication.presentation.generated.resources.submit
 
 @Composable
 fun ForgotPasswordScreenRoot(
@@ -99,7 +99,7 @@ private fun ForgotPasswordScreen(
         )
         VerticalSpacer(16.dp)
         TabMatesButton(
-            text = stringResource(Res.string.submit),
+            text = stringResource(Res.string.forgot_password_submit),
             onClick = onSubmitClick,
             modifier = Modifier.widthIn(max = 300.dp).fillMaxWidth(),
             enabled = enabled,

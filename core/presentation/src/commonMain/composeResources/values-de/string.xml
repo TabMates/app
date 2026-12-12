@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <resources>
-    <string name="error_disk_full">Hoppla, dein Speicher scheint voll zu sein!</string>
+    <string name="error_disk_full">Dein Speicher ist voll. Gib etwas Platz frei, damit TabMates Änderungen speichern kann.</string>
     <string name="error_not_found">Der angeforderte Eintrag wurde nicht gefunden</string>
     <string name="error_unknown">Ein unbekannter Fehler ist aufgetreten</string>
     <string name="error_bad_request">Ungültige Anfrage</string>

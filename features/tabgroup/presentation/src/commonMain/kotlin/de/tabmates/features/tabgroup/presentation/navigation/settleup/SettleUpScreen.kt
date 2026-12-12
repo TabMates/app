@@ -1,5 +1,6 @@
 package de.tabmates.features.tabgroup.presentation.navigation.settleup
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,12 +11,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -24,7 +23,6 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -36,6 +34,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.tabmates.core.designsystem.buttons.TabMatesButton
+import de.tabmates.core.designsystem.buttons.TabMatesButtonStyle
 import de.tabmates.core.designsystem.spacer.HorizontalSpacer
 import de.tabmates.core.designsystem.spacer.VerticalSpacer
 import de.tabmates.core.designsystem.textfields.TabMatesTextField
@@ -199,7 +199,7 @@ private fun SectionHeader(text: String) {
         text = text,
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        fontWeight = FontWeight.SemiBold,
+        fontWeight = FontWeight.Medium,
     )
 }
 
@@ -212,8 +212,9 @@ private fun PaymentRow(
     onSettleClick: () -> Unit,
 ) {
     Surface(
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant,
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
@@ -234,33 +235,25 @@ private fun PaymentRow(
                                 payment.toDisplayName(),
                             )
                         },
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = formatMoney(currencySymbol, payment.amount, currencyDecimals),
                     style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = FontWeight.Medium,
                 )
             }
             HorizontalSpacer(12.dp)
-            Button(
+            // Your own payments get the accent; recording someone else's stays a quiet secondary.
+            TabMatesButton(
+                text = stringResource(Res.string.settle_up_record_action),
                 onClick = onSettleClick,
-                enabled = !payment.isSettling,
-            ) {
-                if (payment.isSettling) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(18.dp),
-                        strokeWidth = 2.dp,
-                        color = MaterialTheme.colorScheme.onPrimary,
-                    )
-                } else {
-                    Text(stringResource(Res.string.settle_up_record_action))
-                }
-            }
+                style = if (isFromCurrentUser) TabMatesButtonStyle.Primary else TabMatesButtonStyle.Secondary,
+                isLoading = payment.isSettling,
+            )
         }
     }
 }
@@ -317,7 +310,7 @@ private fun SettleAmountBottomSheet(
             Text(
                 text = stringResource(Res.string.settle_up_amount_dialog_title),
                 style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Medium,
             )
             VerticalSpacer(4.dp)
             Text(
@@ -344,19 +337,19 @@ private fun SettleAmountBottomSheet(
                 modifier = Modifier.fillMaxWidth(),
             )
             VerticalSpacer(16.dp)
-            Button(
+            TabMatesButton(
+                text = stringResource(Res.string.settle_up_amount_dialog_confirm),
                 onClick = onConfirm,
+                style = TabMatesButtonStyle.Primary,
                 enabled = supportingText == null,
                 modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(stringResource(Res.string.settle_up_amount_dialog_confirm))
-            }
-            TextButton(
+            )
+            TabMatesButton(
+                text = stringResource(Res.string.settle_up_amount_dialog_cancel),
                 onClick = onDismiss,
+                style = TabMatesButtonStyle.Text,
                 modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(stringResource(Res.string.settle_up_amount_dialog_cancel))
-            }
+            )
         }
     }
 }
@@ -371,7 +364,7 @@ private fun AllSettled(modifier: Modifier = Modifier) {
         Text(
             text = stringResource(Res.string.settle_up_all_settled_title),
             style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = FontWeight.Medium,
         )
         VerticalSpacer(8.dp)
         Text(

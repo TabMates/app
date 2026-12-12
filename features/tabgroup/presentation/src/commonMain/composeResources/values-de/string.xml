@@ -73,7 +73,7 @@
     <string name="create_group_name_label">Gruppenname</string>
     <string name="create_group_description_placeholder">Beschreibung (optional)</string>
     <string name="create_group_default_currency">Standardwährung</string>
-    <string name="create_group_placeholders_section">PLATZHALTER</string>
+    <string name="create_group_placeholders_section">Platzhalter</string>
     <string name="create_group_placeholders_caption">Reserviere jetzt Plätze für Personen — sie können diese später über einen Einladungslink beanspruchen.</string>
     <string name="create_group_add_placeholder">Platzhalter hinzufügen</string>
     <string name="create_group_placeholder_remove_cd">Platzhalter entfernen</string>
@@ -82,8 +82,8 @@
     <string name="create_group_currency_search_placeholder">Suchen</string>
     <string name="create_group_currency_clear_search_cd">Suche löschen</string>
     <string name="create_group_currency_selected_cd">Ausgewählte Währung</string>
-    <string name="create_group_currency_recent_section">ZULETZT VERWENDET</string>
-    <string name="create_group_currency_all_section">ALLE WÄHRUNGEN</string>
+    <string name="create_group_currency_recent_section">Zuletzt verwendet</string>
+    <string name="create_group_currency_all_section">Alle Währungen</string>
     <string name="create_group_error_title_required">Gruppenname ist erforderlich</string>
     <string name="create_group_error_title_too_long">Gruppenname ist zu lang (max. 255 Zeichen)</string>
     <string name="create_group_error_description_too_long">Beschreibung ist zu lang (max. 1000 Zeichen)</string>
@@ -166,13 +166,13 @@
     <string name="join_group_fallback_title">Gruppe beitreten</string>
     <string name="join_group_invited_by">Eingeladen von %1$s</string>
     <string name="join_group_member_count">%1$d Mitglieder</string>
-    <string name="join_group_join_as_section">BEITRETEN ALS …</string>
+    <string name="join_group_join_as_section">Beitreten als</string>
     <string name="join_group_option_new_member">Neues Mitglied</string>
     <string name="join_group_option_new_member_caption">Mein Konto verwenden</string>
-    <string name="join_group_option_claim">"%1$s" übernehmen</string>
+    <string name="join_group_option_claim">„%1$s“ übernehmen</string>
     <string name="join_group_option_claim_caption">Bestehender Platzhalter · behält seinen Anteil</string>
     <string name="join_group_submit">Gruppe beitreten</string>
-    <string name="join_group_expired_title">Einladungslink abgelaufen.</string>
+    <string name="join_group_expired_title">Einladungslink abgelaufen</string>
     <string name="join_group_expired_caption">Bitte die Person, die dich eingeladen hat, um einen neuen Link.</string>
     <string name="join_group_expired_back_home">Zurück zur Startseite</string>
 
@@ -183,7 +183,7 @@
     <string name="group_settings_description_label">Beschreibung</string>
     <string name="group_settings_default_currency">Standardwährung</string>
     <string name="group_settings_people">Personen</string>
-    <string name="group_settings_danger_zone">GEFAHRENZONE</string>
+    <string name="group_settings_danger_zone">Gefahrenzone</string>
     <string name="group_settings_leave_group">Gruppe verlassen</string>
     <string name="group_settings_leave_caption">Du verlierst den Zugriff auf die Ausgaben in dieser Gruppe.</string>
     <string name="group_settings_leave_dialog_title">Gruppe verlassen?</string>
@@ -196,8 +196,8 @@
     <string name="group_removed_snackbar">Du wurdest aus %1$s entfernt</string>
     <string name="group_removed_snackbar_unnamed">Du wurdest aus einer Gruppe entfernt</string>
     <string name="group_people_title">Personen</string>
-    <string name="group_people_section_members">MITGLIEDER</string>
-    <string name="group_people_section_placeholders">PLATZHALTER</string>
+    <string name="group_people_section_members">Mitglieder</string>
+    <string name="group_people_section_placeholders">Platzhalter</string>
     <string name="group_people_placeholders_caption">Reserviere jetzt Plätze für Personen — sie können diese später über einen Einladungslink beanspruchen.</string>
     <string name="group_people_add_placeholders">Platzhalter hinzufügen</string>
     <string name="group_people_add_name_placeholder">Platzhaltername</string>
@@ -224,7 +224,7 @@
     <string name="add_entry_save">Speichern</string>
     <string name="add_entry_currency_cd">Währung ändern</string>
     <string name="add_entry_rate_unavailable">Wechselkurs nicht verfügbar — wie eingegeben gespeichert</string>
-    <string name="add_entry_amount_label">BETRAG</string>
+    <string name="add_entry_amount_label">Betrag</string>
     <string name="add_entry_amount_placeholder">0</string>
     <string name="add_entry_date_confirm">Übernehmen</string>
     <string name="add_entry_date_cancel">Abbrechen</string>
@@ -267,27 +267,27 @@
 
     <string name="expense_detail_edit_cd">Bearbeiten</string>
     <string name="expense_detail_delete_cd">Löschen</string>
-    <string name="expense_detail_paid_by_section">BEZAHLT VON</string>
-    <string name="expense_detail_split_between_section">AUFGETEILT ZWISCHEN</string>
+    <string name="expense_detail_paid_by_section">Bezahlt von</string>
+    <string name="expense_detail_split_between_section">Aufgeteilt zwischen</string>
     <string name="expense_detail_removed_member">[Entferntes Mitglied]</string>
     <string name="member_label_former">ehemalig</string>
     <string name="expense_detail_delete_dialog_title">Ausgabe löschen?</string>
     <string name="expense_detail_delete_dialog_message">Diese Ausgabe wird aus der Gruppe entfernt. Dies kann nicht rückgängig gemacht werden.</string>
     <string name="expense_detail_delete_dialog_confirm">Löschen</string>
     <string name="expense_detail_delete_dialog_cancel">Abbrechen</string>
-    <string name="entry_detail_received_by_section">ERHALTEN VON</string>
+    <string name="entry_detail_received_by_section">Erhalten von</string>
     <string name="entry_detail_unavailable">Dieser Eintrag existiert nicht mehr</string>
     <string name="entry_detail_delete_dialog_title">Einnahme löschen?</string>
     <string name="entry_detail_delete_dialog_message">Diese Einnahme wird aus der Gruppe entfernt. Dies kann nicht rückgängig gemacht werden.</string>
 
-    <string name="settlement_detail_received_by_section">ERHALTEN VON</string>
+    <string name="settlement_detail_received_by_section">Erhalten von</string>
     <string name="settlement_detail_delete_dialog_title">Zahlung löschen?</string>
     <string name="settlement_detail_delete_dialog_message">Diese Zahlung wird aus der Gruppe entfernt. Dies kann nicht rückgängig gemacht werden.</string>
     <string name="edit_settlement_title">Zahlung bearbeiten</string>
 
     <string name="settle_up_title">Ausgleichen</string>
     <string name="settle_up_action">Ausgleichen</string>
-    <string name="settle_up_subtitle">Optimierte Zahlungen, die die Schulden der Gruppe mit den wenigsten Überweisungen begleichen.</string>
+    <string name="settle_up_subtitle">Die wenigsten Zahlungen, mit denen alle quitt sind</string>
     <string name="settle_up_pay_to">%1$s bezahlen</string>
     <string name="settle_up_record_action">Ausgleichen</string>
     <string name="settle_up_recorded">Zahlung an %1$s erfasst</string>
@@ -312,9 +312,9 @@
     <string name="settings_profile_guest">Gastkonto</string>
     <string name="settings_profile_pending">E-Mail bestätigen</string>
     <string name="settings_profile_open">Profil öffnen</string>
-    <string name="profile_section_account">KONTO</string>
-    <string name="settings_section_preferences">ALLGEMEIN</string>
-    <string name="settings_section_about">ÜBER</string>
+    <string name="profile_section_account">Konto</string>
+    <string name="settings_section_preferences">Allgemein</string>
+    <string name="settings_section_about">Über</string>
     <string name="settings_app_version">Version</string>
     <string name="settings_privacy_policy">Datenschutzerklärung</string>
     <string name="settings_privacy_policy_caption">Öffnet tabmates.de in deinem Browser</string>
@@ -344,13 +344,13 @@
     <string name="home_subtitle_owed">du hast verliehen · in %1$d Gruppen</string>
     <string name="home_subtitle_owe">du hast geliehen · in %1$d Gruppen</string>
     <string name="home_subtitle_settled">du bist komplett ausgeglichen</string>
-    <string name="home_your_groups">DEINE GRUPPEN</string>
+    <string name="home_your_groups">Deine Gruppen</string>
     <string name="home_see_all">Alle anzeigen</string>
     <string name="home_empty">Noch keine Gruppen. Tippe auf +, um eine zu erstellen.</string>
 
     <string name="activity_title">Aktivität</string>
-    <string name="activity_today">HEUTE</string>
-    <string name="activity_yesterday">GESTERN</string>
+    <string name="activity_today">Heute</string>
+    <string name="activity_yesterday">Gestern</string>
     <string name="activity_you">Du</string>
     <string name="activity_empty">Noch keine Aktivität</string>
 

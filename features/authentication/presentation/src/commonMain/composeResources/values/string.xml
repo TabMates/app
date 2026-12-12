@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <resources>
     <!-- Welcome Screen -->
-    <string name="welcome_title_prefix">Welcome to</string>
+    <string name="welcome_tagline">Split shared expenses with friends, flatmates and travel groups</string>
     <string name="welcome_button_register">Register</string>
-    <string name="welcome_button_guest">Continue as Guest</string>
+    <string name="welcome_button_guest">Continue as guest</string>
 
     <!-- Register Screen -->
-    <string name="register_title">Create an Account</string>
+    <string name="register_title">Create an account</string>
     <string name="register_username_hint">Username</string>
     <string name="register_email_hint">Email</string>
     <string name="register_password_hint">Password</string>
-    <string name="register_confirm_password_hint">Confirm Password</string>
-    <string name="register_button">Create Account</string>
+    <string name="register_confirm_password_hint">Confirm password</string>
+    <string name="register_button">Create account</string>
     <string name="register_already_have_account_prefix">Already have an account? </string>
-    <string name="register_login_action">Login</string>
+    <string name="register_login_action">Log in</string>
     <string name="register_email_invalid">Please enter a valid email address.</string>
     <string name="register_password_mismatch">Passwords do not match.</string>
     <string name="register_password_requirements">Password must be at least 8 characters long and contain at least one number, one uppercase letter and one special Character</string>
@@ -21,7 +21,7 @@
     <string name="error_username_invalid">Username must be between 3 and 20 characters.</string>
 
     <!-- Register Success Screen -->
-    <string name="account_successfully_created">TabMates account successfully created!</string>
+    <string name="account_successfully_created">Account created</string>
     <string name="verification_email_sent_to_x">We've sent a verification email to %1$s</string>
     <string name="resend_verification_email">Resend verification email</string>
     <string name="resend_verification_email_cooldown">Resend available in %1$s</string>
@@ -29,7 +29,7 @@
 
     <!-- General Strings -->
     <string name="app_name" translatable="false">TabMates</string>
-    <string name="login">Login</string>
+    <string name="login">Log in</string>
     <string name="close">Close</string>
 
     <!-- Email Verification -->
@@ -48,24 +48,25 @@
     <string name="email_verified_continue">Continue</string>
 
     <!-- Login -->
-    <string name="login_title">Welcome Back</string>
+    <string name="login_title">Log in</string>
     <string name="login_title_desc">Sign in to your TabMates account</string>
     <string name="login_create_account">Don't have an account? </string>
-    <string name="login_forgot_password">Forgot Password?</string>
-    <string name="login_sign_up">Create Account</string>
+    <string name="login_forgot_password">Forgot password?</string>
+    <string name="login_sign_up">Create account</string>
     <string name="error_invalid_credentials">The email or password is incorrect</string>
     <string name="error_email_not_verified">Unable to log in because your email isn't verified</string>
 
     <!-- Forgot Password -->
     <string name="forgot_password">Forgot password?</string>
-    <string name="forgot_password_email_sent_successfully">We've successfully emailed you with a link to reset your password</string>
-    <string name="submit">Submit</string>
+    <string name="forgot_password_email_sent_successfully">Check your inbox for a link to reset your password</string>
+    <string name="forgot_password_submit">Send reset link</string>
+    <string name="reset_password_submit">Save password</string>
 
     <!-- Reset Password -->
     <string name="set_new_password">Set a new password</string>
     <string name="new_password">New password</string>
     <string name="error_reset_password_token_invalid">It seems like the reset password link is not valid or has expired. Please request a new email.</string>
-    <string name="reset_password_successfully">Your password has successfully been changed. You can now log in with your new password.</string>
+    <string name="reset_password_successfully">Password changed. Log in with your new password.</string>
     <string name="error_same_password">The new password can't be equal to the old one</string>
 
     <!-- Guest Register -->
@@ -74,7 +75,7 @@
     <!-- Privacy notice -->
     <string name="privacy_notice_register_prefix">By creating an account you agree to our </string>
     <string name="privacy_notice_guest_prefix">By continuing you agree to our </string>
-    <string name="privacy_policy_link">Privacy Policy</string>
+    <string name="privacy_policy_link">Privacy policy</string>
     <string name="privacy_notice_suffix">.</string>
 
     <!-- Environment -->
