@@ -181,7 +181,7 @@ private fun LoginScreen(
         )
         VerticalSpacer(4.dp)
         TabMatesButton(
-            modifier = Modifier.widthIn(max = 200.dp).fillMaxWidth(),
+            modifier = Modifier.widthIn(max = 300.dp).fillMaxWidth(),
             text = stringResource(Res.string.login),
             onClick = onLoginClick,
             enabled = canLogin,
@@ -198,7 +198,7 @@ private fun LoginScreen(
                     stringResource(Res.string.resend_verification_email)
                 }
             TabMatesButton(
-                modifier = Modifier.widthIn(max = 200.dp).fillMaxWidth(),
+                modifier = Modifier.widthIn(max = 300.dp).fillMaxWidth(),
                 text = resendText,
                 onClick = onResendVerificationClick,
                 enabled = !isResendingVerificationEmail && resendCooldownSeconds == 0,
@@ -215,7 +215,7 @@ private fun LoginScreen(
             onLinkClick = onCreateAccountClick,
         )
         TabMatesButton(
-            modifier = Modifier.widthIn(max = 200.dp).fillMaxWidth(),
+            modifier = Modifier.widthIn(max = 300.dp).fillMaxWidth(),
             text = stringResource(Res.string.welcome_button_guest),
             onClick = onContinueAsGuestClick,
             style = TabMatesButtonStyle.Secondary,

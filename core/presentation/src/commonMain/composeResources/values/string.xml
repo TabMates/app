@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <resources>
-    <string name="error_disk_full">Oops, it looks like your storage is full!</string>
+    <string name="error_disk_full">Your storage is full. Free up some space so TabMates can save changes.</string>
     <string name="error_not_found">Couldn't find the requested item</string>
     <string name="error_unknown">An unknown error happened</string>
     <string name="error_bad_request">Bad request</string>

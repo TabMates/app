@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -17,6 +16,8 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import de.tabmates.composeapp.BuildKonfig
 import de.tabmates.core.data.AppBuildInfo
+import de.tabmates.core.designsystem.buttons.TabMatesButton
+import de.tabmates.core.designsystem.buttons.TabMatesButtonStyle
 import de.tabmates.core.domain.update.UpgradeRequiredNotifier
 import de.tabmates.features.appupdate.data.AppUpdateRepository
 import de.tabmates.features.appupdate.domain.AppUpdateStatus
@@ -141,13 +142,23 @@ private fun UpdateDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onUpdate) { Text(stringResource(Res.string.update_dialog_confirm)) }
+            TabMatesButton(
+                text = stringResource(Res.string.update_dialog_confirm),
+                onClick = onUpdate,
+                style = TabMatesButtonStyle.Text,
+            )
         },
         dismissButton =
             if (forced) {
                 null
             } else {
-                { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.update_dialog_dismiss)) } }
+                { 
+                    TabMatesButton(
+                        text = stringResource(Res.string.update_dialog_dismiss),
+                        onClick = onDismiss,
+                        style = TabMatesButtonStyle.Text,
+                    )
+                 }
             },
     )
 }

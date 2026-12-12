@@ -32,9 +32,9 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import tabmatesapp.features.authentication.presentation.generated.resources.Res
 import tabmatesapp.features.authentication.presentation.generated.resources.new_password
+import tabmatesapp.features.authentication.presentation.generated.resources.reset_password_submit
 import tabmatesapp.features.authentication.presentation.generated.resources.reset_password_successfully
 import tabmatesapp.features.authentication.presentation.generated.resources.set_new_password
-import tabmatesapp.features.authentication.presentation.generated.resources.submit
 
 @Composable
 fun ResetPasswordScreenRoot(
@@ -99,7 +99,7 @@ private fun ResetPasswordScreen(
         VerticalSpacer(height = 16.dp)
         TabMatesButton(
             modifier = Modifier.widthIn(max = 300.dp).fillMaxWidth(),
-            text = stringResource(Res.string.submit),
+            text = stringResource(Res.string.reset_password_submit),
             onClick = onSubmitClick,
             enabled = enabled,
             isLoading = isLoading,

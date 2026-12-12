@@ -34,7 +34,6 @@ import de.tabmates.core.designsystem.textfields.EmailInputTransformation
 import de.tabmates.core.designsystem.textfields.TabMatesPasswordTextField
 import de.tabmates.core.designsystem.textfields.TabMatesTextField
 import de.tabmates.core.designsystem.theme.TabMatesTheme
-import de.tabmates.core.designsystem.theme.headlineLargeBold
 import de.tabmates.core.presentation.util.ObserveAsEvents
 import de.tabmates.features.authentication.presentation.components.PrivacyNotice
 import de.tabmates.features.authentication.presentation.di.AuthPresentationModule
@@ -125,7 +124,7 @@ private fun RegisterScreen(
     ) {
         Text(
             text = stringResource(Res.string.register_title),
-            style = MaterialTheme.typography.headlineLargeBold,
+            style = MaterialTheme.typography.headlineMedium,
         )
         VerticalSpacer(36.dp)
         TabMatesTextField(

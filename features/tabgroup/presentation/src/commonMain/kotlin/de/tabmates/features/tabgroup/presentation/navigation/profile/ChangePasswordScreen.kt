@@ -3,16 +3,16 @@ package de.tabmates.features.tabgroup.presentation.navigation.profile
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
+import de.tabmates.core.designsystem.buttons.TabMatesButton
+import de.tabmates.core.designsystem.buttons.TabMatesButtonStyle
 import de.tabmates.core.designsystem.spacer.VerticalSpacer
 import de.tabmates.core.designsystem.textfields.TabMatesPasswordTextField
 import de.tabmates.core.presentation.navigation.TopBarActions
@@ -50,9 +50,12 @@ fun ChangePasswordRoot(
     }
 
     TopBarActions(navKey) {
-        TextButton(onClick = viewModel::onSave, enabled = !state.isSubmitting) {
-            Text(text = stringResource(Res.string.account_save), fontWeight = FontWeight.SemiBold)
-        }
+        TabMatesButton(
+            text = stringResource(Res.string.account_save),
+            onClick = viewModel::onSave,
+            style = TabMatesButtonStyle.Text,
+            enabled = !state.isSubmitting,
+        )
     }
 
     val focusManager = LocalFocusManager.current

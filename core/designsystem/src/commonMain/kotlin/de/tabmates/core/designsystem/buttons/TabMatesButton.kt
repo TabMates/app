@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -23,6 +24,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import de.tabmates.core.designsystem.preview.PreviewThemes
 import de.tabmates.core.designsystem.theme.TabMatesTheme
+import de.tabmates.core.designsystem.theme.extended
 
 /**
  * Resolved visual configuration for a [TabMatesButton].
@@ -32,6 +34,7 @@ import de.tabmates.core.designsystem.theme.TabMatesTheme
 data class TabMatesButtonConfig(
     val colors: ButtonColors,
     val border: BorderStroke?,
+    val contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
 )
 
 /**
@@ -78,7 +81,7 @@ enum class TabMatesButtonStyle {
                 colors =
                     ButtonDefaults.buttonColors(
                         containerColor = Color.Transparent,
-                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
                         disabledContainerColor = Color.Transparent,
                         disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
                     ),
@@ -87,7 +90,7 @@ enum class TabMatesButtonStyle {
                         width = 1.dp,
                         color =
                             if (enabled) {
-                                MaterialTheme.colorScheme.outline
+                                MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)
                             } else {
                                 MaterialTheme.colorScheme.outlineVariant
                             },
@@ -126,11 +129,28 @@ enum class TabMatesButtonStyle {
                 colors =
                     ButtonDefaults.buttonColors(
                         containerColor = Color.Transparent,
-                        contentColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.extended.accentText,
                         disabledContainerColor = Color.Transparent,
                         disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
                     ),
                 border = null,
+                contentPadding = ButtonDefaults.TextButtonContentPadding,
+            )
+    },
+
+    DestructiveText {
+        @Composable
+        override fun resolve(enabled: Boolean) =
+            TabMatesButtonConfig(
+                colors =
+                    ButtonDefaults.buttonColors(
+                        containerColor = Color.Transparent,
+                        contentColor = MaterialTheme.colorScheme.error,
+                        disabledContainerColor = Color.Transparent,
+                        disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+                    ),
+                border = null,
+                contentPadding = ButtonDefaults.TextButtonContentPadding,
             )
     },
     ;
@@ -177,6 +197,7 @@ fun TabMatesButton(
         shape = MaterialTheme.shapes.small,
         colors = config.colors,
         border = config.border,
+        contentPadding = config.contentPadding,
     ) {
         Box(
             contentAlignment = Alignment.Center,
@@ -224,6 +245,11 @@ private fun PreviewTabMatesButtons() {
                     style = TabMatesButtonStyle.DestructiveSecondary,
                 )
                 TabMatesButton(text = "Text", onClick = {}, style = TabMatesButtonStyle.Text)
+                TabMatesButton(
+                    text = "Destructive Text",
+                    onClick = {},
+                    style = TabMatesButtonStyle.DestructiveText,
+                )
             }
         }
     }

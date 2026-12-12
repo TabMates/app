@@ -1,6 +1,7 @@
 package de.tabmates.features.tabgroup.presentation.navigation.home
 
 import de.tabmates.features.tabgroup.domain.models.GroupBalance
+import de.tabmates.features.tabgroup.domain.models.GroupParticipant
 
 data class HomeState(
     val isLoading: Boolean = true,
@@ -22,7 +23,8 @@ data class HomeGroup(
     val balance: GroupBalance,
     val currencySymbol: String,
     val currencyDecimals: Int,
-    val memberInitials: List<String>,
+    /** The first few members, for the avatar stack. */
+    val members: List<GroupParticipant>,
     /** True when the group has at least one local expense not yet confirmed by the server. */
     val hasPendingSync: Boolean = false,
 )

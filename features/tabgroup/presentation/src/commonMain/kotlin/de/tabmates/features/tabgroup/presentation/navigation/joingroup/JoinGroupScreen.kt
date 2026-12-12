@@ -13,13 +13,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -32,6 +30,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.tabmates.core.designsystem.buttons.TabMatesButton
+import de.tabmates.core.designsystem.buttons.TabMatesButtonStyle
 import de.tabmates.core.designsystem.spacer.HorizontalSpacer
 import de.tabmates.core.designsystem.spacer.VerticalSpacer
 import de.tabmates.core.presentation.util.ObserveAsEvents
@@ -156,13 +156,13 @@ private fun ReadyContent(
                 )
             }
         }
-        Button(
+        TabMatesButton(
+            text = stringResource(Res.string.join_group_submit),
             onClick = { onAction(JoinGroupAction.Submit) },
+            style = TabMatesButtonStyle.Primary,
             enabled = !state.isJoining,
             modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
-        ) {
-            Text(stringResource(Res.string.join_group_submit))
-        }
+        )
     }
 }
 
@@ -190,11 +190,11 @@ private fun PreviewCard(preview: GroupInvitePreview?) {
             Text(
                 text = preview?.title ?: stringResource(Res.string.join_group_fallback_title),
                 style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Medium,
                 textAlign = TextAlign.Center,
             )
             if (preview != null) {
-                VerticalSpacer(6.dp)
+                VerticalSpacer(8.dp)
                 Text(
                     text = buildSubtitle(preview),
                     style = MaterialTheme.typography.bodyMedium,
@@ -271,7 +271,7 @@ private fun JoinOptionRow(
                 Text(
                     text = title,
                     style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = FontWeight.Medium,
                 )
                 Text(
                     text = caption,
@@ -309,7 +309,7 @@ private fun ExpiredContent(onBack: () -> Unit) {
         Text(
             text = stringResource(Res.string.join_group_expired_title),
             style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = FontWeight.Medium,
             textAlign = TextAlign.Center,
         )
         VerticalSpacer(8.dp)
@@ -320,11 +320,11 @@ private fun ExpiredContent(onBack: () -> Unit) {
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.weight(1f))
-        OutlinedButton(
+        TabMatesButton(
+            text = stringResource(Res.string.join_group_expired_back_home),
             onClick = onBack,
+            style = TabMatesButtonStyle.Secondary,
             modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text(stringResource(Res.string.join_group_expired_back_home))
-        }
+        )
     }
 }

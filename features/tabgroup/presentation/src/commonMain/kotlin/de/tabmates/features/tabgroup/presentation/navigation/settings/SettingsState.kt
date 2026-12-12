@@ -7,6 +7,8 @@ data class SettingsState(
     val username: String = "",
     val email: String = "",
     val initials: String = "",
+    /** Seeds the avatar color, so it matches this account everywhere else. */
+    val userId: String = "",
     // Anonymous users have no email to show on the card, and something to gain from the upgrade.
     val isRegistered: Boolean = true,
     // Set while an anonymous account has asked to become a registered one and the emailed

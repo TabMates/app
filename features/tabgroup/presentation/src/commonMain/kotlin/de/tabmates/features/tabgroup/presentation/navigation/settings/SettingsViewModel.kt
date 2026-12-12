@@ -45,6 +45,7 @@ class SettingsViewModel(
                 username = user?.username.orEmpty(),
                 email = user?.email.orEmpty(),
                 initials = user?.initials.orEmpty(),
+                userId = user?.id.orEmpty(),
                 isRegistered = user?.userType == UserType.REGISTERED,
                 pendingMigrationEmail = migrationEmail,
                 themeMode = themeMode,

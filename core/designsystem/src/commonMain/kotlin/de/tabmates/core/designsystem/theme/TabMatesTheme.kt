@@ -32,6 +32,9 @@ data class ExtendedColors(
     val onSettledContainer: Color,
     val deleted: Color,
     val deletedContainer: Color,
+    val pendingContainer: Color,
+    val onPendingContainer: Color,
+    val accentText: Color,
 )
 
 private val LightExtendedColors =
@@ -47,6 +50,9 @@ private val LightExtendedColors =
         onSettledContainer = extended_light_onSettledContainer,
         deleted = extended_light_deleted,
         deletedContainer = extended_light_deletedContainer,
+        pendingContainer = extended_light_pendingContainer,
+        onPendingContainer = extended_light_onPendingContainer,
+        accentText = extended_light_accentText,
     )
 
 private val DarkExtendedColors =
@@ -62,6 +68,9 @@ private val DarkExtendedColors =
         onSettledContainer = extended_dark_onSettledContainer,
         deleted = extended_dark_deleted,
         deletedContainer = extended_dark_deletedContainer,
+        pendingContainer = extended_dark_pendingContainer,
+        onPendingContainer = extended_dark_onPendingContainer,
+        accentText = extended_dark_accentText,
     )
 
 private val lightColorScheme =
@@ -95,6 +104,13 @@ private val lightColorScheme =
         surfaceTint = md_theme_light_surfaceTint,
         outlineVariant = md_theme_light_outlineVariant,
         scrim = md_theme_light_scrim,
+        surfaceDim = md_theme_light_surfaceDim,
+        surfaceBright = md_theme_light_surfaceBright,
+        surfaceContainerLowest = md_theme_light_surfaceContainerLowest,
+        surfaceContainerLow = md_theme_light_surfaceContainerLow,
+        surfaceContainer = md_theme_light_surfaceContainer,
+        surfaceContainerHigh = md_theme_light_surfaceContainerHigh,
+        surfaceContainerHighest = md_theme_light_surfaceContainerHighest,
     )
 
 private val darkColorScheme =
@@ -128,6 +144,13 @@ private val darkColorScheme =
         surfaceTint = md_theme_dark_surfaceTint,
         outlineVariant = md_theme_dark_outlineVariant,
         scrim = md_theme_dark_scrim,
+        surfaceDim = md_theme_dark_surfaceDim,
+        surfaceBright = md_theme_dark_surfaceBright,
+        surfaceContainerLowest = md_theme_dark_surfaceContainerLowest,
+        surfaceContainerLow = md_theme_dark_surfaceContainerLow,
+        surfaceContainer = md_theme_dark_surfaceContainer,
+        surfaceContainerHigh = md_theme_dark_surfaceContainerHigh,
+        surfaceContainerHighest = md_theme_dark_surfaceContainerHighest,
     )
 
 @Composable

@@ -131,7 +131,7 @@ class HomeViewModel(
                             balance = item.balance,
                             currencySymbol = item.currencySymbol,
                             currencyDecimals = item.currencyDecimalDigits,
-                            memberInitials = group.participants.take(MAX_AVATARS).map { it.initials },
+                            members = group.participants.take(MAX_AVATARS),
                             hasPendingSync = item.hasPendingSync,
                         )
                     },

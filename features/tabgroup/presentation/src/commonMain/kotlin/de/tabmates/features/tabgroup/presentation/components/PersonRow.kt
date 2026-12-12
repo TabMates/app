@@ -29,6 +29,7 @@ import de.tabmates.features.tabgroup.presentation.navigation.groupoverview.UserA
 internal fun PersonRow(
     name: String,
     initials: String,
+    colorSeed: String?,
     modifier: Modifier = Modifier,
     badge: String? = null,
     supporting: String? = null,
@@ -38,14 +39,14 @@ internal fun PersonRow(
         modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        UserAvatar(initials = initials)
+        UserAvatar(initials = initials, colorSeed = colorSeed)
         HorizontalSpacer(12.dp)
         Column(modifier = Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = name,
                     style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = FontWeight.Medium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),

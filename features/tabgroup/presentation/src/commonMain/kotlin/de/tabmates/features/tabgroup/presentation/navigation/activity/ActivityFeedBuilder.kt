@@ -27,7 +27,6 @@ import kotlin.time.Instant
  */
 internal object ActivityFeedBuilder {
     internal const val SEPARATOR = " · "
-    private const val SELF_SEED = "self"
     private const val UNKNOWN_INITIALS = "?"
 
     fun build(
@@ -217,7 +216,7 @@ internal object ActivityFeedBuilder {
             return ActivityItem(
                 id = id,
                 initials = actorName.take(2).uppercase().ifBlank { UNKNOWN_INITIALS },
-                colorSeed = if (isYou) SELF_SEED else actorId,
+                colorSeed = actorId,
                 actor = actorName,
                 actorIsYou = isYou,
                 kind = kind,

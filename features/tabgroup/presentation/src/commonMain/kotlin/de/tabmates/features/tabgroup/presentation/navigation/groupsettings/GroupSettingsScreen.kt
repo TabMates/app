@@ -1,5 +1,6 @@
 package de.tabmates.features.tabgroup.presentation.navigation.groupsettings
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,7 +14,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -22,7 +22,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -33,6 +32,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.tabmates.core.designsystem.buttons.TabMatesButton
+import de.tabmates.core.designsystem.buttons.TabMatesButtonStyle
 import de.tabmates.core.designsystem.spacer.HorizontalSpacer
 import de.tabmates.core.designsystem.spacer.VerticalSpacer
 import de.tabmates.core.designsystem.textfields.TabMatesTextField
@@ -177,13 +178,13 @@ private fun GroupSettingsScreen(
             modifier = Modifier.widthIn(max = 600.dp).fillMaxWidth(),
         )
         VerticalSpacer(8.dp)
-        Button(
+        TabMatesButton(
+            text = stringResource(Res.string.group_settings_save),
             onClick = { onAction(GroupSettingsAction.Save) },
+            style = TabMatesButtonStyle.Primary,
             enabled = !state.isSaving,
             modifier = Modifier.widthIn(max = 600.dp).fillMaxWidth().padding(bottom = 16.dp),
-        ) {
-            Text(stringResource(Res.string.group_settings_save))
-        }
+        )
     }
     if (state.showLeaveDialog) {
         AlertDialog(
@@ -191,14 +192,18 @@ private fun GroupSettingsScreen(
             title = { Text(stringResource(Res.string.group_settings_leave_dialog_title)) },
             text = { Text(stringResource(Res.string.group_settings_leave_dialog_message)) },
             confirmButton = {
-                TextButton(onClick = { onAction(GroupSettingsAction.ConfirmLeave) }) {
-                    Text(stringResource(Res.string.group_settings_leave_dialog_confirm))
-                }
+                TabMatesButton(
+                    text = stringResource(Res.string.group_settings_leave_dialog_confirm),
+                    onClick = { onAction(GroupSettingsAction.ConfirmLeave) },
+                    style = TabMatesButtonStyle.DestructiveText,
+                )
             },
             dismissButton = {
-                TextButton(onClick = { onAction(GroupSettingsAction.DismissLeaveDialog) }) {
-                    Text(stringResource(Res.string.group_settings_leave_dialog_cancel))
-                }
+                TabMatesButton(
+                    text = stringResource(Res.string.group_settings_leave_dialog_cancel),
+                    onClick = { onAction(GroupSettingsAction.DismissLeaveDialog) },
+                    style = TabMatesButtonStyle.Text,
+                )
             },
         )
     }
@@ -212,17 +217,18 @@ private fun PeopleCard(
     modifier: Modifier = Modifier,
 ) {
     Card(
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(16.dp),
         colors =
             CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                contentColor = MaterialTheme.colorScheme.onSurface,
             ),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         onClick = onClick,
         modifier = modifier,
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
@@ -234,7 +240,7 @@ private fun PeopleCard(
             Text(
                 text = stringResource(Res.string.group_settings_people),
                 style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Medium,
                 modifier = Modifier.weight(1f),
             )
             Text(
@@ -273,7 +279,7 @@ private fun HeaderRow(
         Text(
             text = title,
             style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = FontWeight.Medium,
         )
     }
 }
@@ -288,7 +294,7 @@ private fun CurrencyRow(
         modifier = modifier,
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
@@ -307,18 +313,19 @@ private fun LeaveGroupCard(
     modifier: Modifier = Modifier,
 ) {
     Card(
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(16.dp),
         colors =
             CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                contentColor = MaterialTheme.colorScheme.onSurface,
             ),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         enabled = !isLeaving,
         onClick = onClick,
         modifier = modifier,
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
@@ -330,7 +337,7 @@ private fun LeaveGroupCard(
             Text(
                 text = stringResource(Res.string.group_settings_leave_group),
                 style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Medium,
                 modifier = Modifier.weight(1f),
             )
             Icon(

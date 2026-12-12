@@ -1,8 +1,8 @@
 package de.tabmates.core.designsystem.result
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -127,14 +127,14 @@ fun ResultBadge(
             ResultTone.Error -> MaterialTheme.colorScheme.onErrorContainer
         }
 
-    // Keyed on the icon so the badge pops once when the outcome lands, and again only if the
+    // Keyed on the icon so the badge settles in once when the outcome lands, and again only if the
     // outcome itself changes.
     val scale = remember { Animatable(INITIAL_BADGE_SCALE) }
     LaunchedEffect(icon) {
         scale.snapTo(INITIAL_BADGE_SCALE)
         scale.animateTo(
             targetValue = 1f,
-            animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
+            animationSpec = tween(durationMillis = BADGE_ENTER_MS, easing = EaseOutQuint),
         )
     }
 
@@ -157,7 +157,9 @@ fun ResultBadge(
     }
 }
 
-private const val INITIAL_BADGE_SCALE = 0.8f
+private const val INITIAL_BADGE_SCALE = 0.92f
+private const val BADGE_ENTER_MS = 360
+private val EaseOutQuint = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
 
 @PreviewThemes
 @Composable
