@@ -156,7 +156,7 @@ private fun LivePreview(
     val color = IconCatalog.colorOption(colorKey)
     ListItem(
         modifier = Modifier.fillMaxWidth(),
-        headlineContent = {
+        content = {
             Text(
                 text = stringResource(icon.labelRes),
                 style = MaterialTheme.typography.titleMedium,

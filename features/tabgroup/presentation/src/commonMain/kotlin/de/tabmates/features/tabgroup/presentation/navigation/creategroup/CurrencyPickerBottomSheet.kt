@@ -245,7 +245,7 @@ private fun CurrencyRow(
                 .padding(horizontal = 16.dp, vertical = 4.dp)
                 .clip(RoundedCornerShape(16.dp))
                 .clickable(onClick = onClick),
-        headlineContent = {
+        content = {
             Text(
                 text = currency.code,
                 style = MaterialTheme.typography.bodyLarge,

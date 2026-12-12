@@ -58,7 +58,7 @@ kotlin {
             implementation(libs.kmpnotifier.push.firebase)
         }
         desktopMain.dependencies {
-            implementation(compose.desktop.currentOs)
+            implementation(libs.jetbrains.compose.foundation)
             implementation(libs.kotlinx.coroutines.swing)
         }
 
