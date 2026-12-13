@@ -28,7 +28,14 @@ fun main() {
         awaitSecureStorageReady()
         // Mounts into document.body and clears its children, so nothing declared in index.html's
         // body survives this call (turnstile.js therefore creates its container from JS).
-        ComposeViewport {
+        ComposeViewport(
+            configure = {
+                // Off by default: Compose then reports zero WindowInsets in the browser, so in an
+                // iOS home-screen app (edge-to-edge via viewport-fit=cover) the top bar sat under
+                // the status bar.
+                enableBrowserWindowInsets = true
+            },
+        ) {
             App()
         }
     }
