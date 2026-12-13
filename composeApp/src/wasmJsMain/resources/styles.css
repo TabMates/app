@@ -5,3 +5,24 @@ html, body {
     padding: 0;
     overflow: hidden;
 }
+
+/* An iOS home-screen app reports a viewport (100%, innerHeight) that stops short of the screen by
+   the status bar's height, which left an uncovered strip. 100vh spans the whole screen there.
+   Only in standalone mode: in a browser tab 100vh includes the hidden toolbar area. */
+@media (display-mode: standalone) {
+    html, body {
+        height: 100vh;
+    }
+}
+
+/* Behind the Compose canvas: matches the theme background (TabMatesTheme), so any area the canvas
+   does not cover yet (first paint, rotation) is not white. */
+html {
+    background-color: #FAF9F7;
+}
+
+@media (prefers-color-scheme: dark) {
+    html {
+        background-color: #151413;
+    }
+}
