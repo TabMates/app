@@ -8,10 +8,15 @@ html, body {
 
 /* An iOS home-screen app reports a viewport (100%, innerHeight) that stops short of the screen by
    the status bar's height, which left an uncovered strip. 100vh spans the whole screen there.
-   Only in standalone mode: in a browser tab 100vh includes the hidden toolbar area. */
-@media (display-mode: standalone) {
-    html, body {
-        height: 100vh;
+   Only in standalone mode: in a browser tab 100vh includes the hidden toolbar area.
+   Only on iOS (the one engine with -webkit-touch-callout): an installed app on Android can keep a
+   stale 100vh that still counts Chrome's toolbar. The canvas then ends below the viewport, which
+   Compose reports as an open keyboard, and the app hides its navigation bar. */
+@supports (-webkit-touch-callout: none) {
+    @media (display-mode: standalone) {
+        html, body {
+            height: 100vh;
+        }
     }
 }
 
