@@ -39,6 +39,7 @@ kotlin {
 
             implementation(libs.jetbrains.compose.ui)
             implementation(libs.jetbrains.navigation3.ui)
+            implementation(libs.jetbrains.navigationevent.compose)
             implementation(libs.material3.adaptive.navigation.suite)
             implementation(libs.bundles.koin.common)
             implementation(libs.jetbrains.lifecycle.viewmodel.navigation3)

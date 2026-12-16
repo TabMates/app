@@ -10,7 +10,8 @@ import androidx.compose.runtime.Composable
  * the Compose [androidx.navigation3.runtime.NavBackStack] — mirroring how Android's
  * system back drives `NavDisplay`. When [enabled] is `false` (the back stack is at its
  * root) the web implementation traps the Back press and stays in the app instead of
- * unloading it.
+ * unloading it. In the app on the iOS home screen it turns the edge swipe into the same back
+ * events that `NavDisplay` handles on Android, and does not use [onBack].
  *
  * Android, iOS and desktop are no-ops: Android's system back is already consumed by
  * `NavDisplay`'s predictive-back support, and the other targets expose no equivalent
