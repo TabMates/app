@@ -16,7 +16,11 @@
          caching is provided by coi-serviceworker.js (above) — the root service worker also runs a
          cache, so no separate registration is needed here. See docs/WEB_DEPLOYMENT.md. -->
     <link rel="manifest" href="manifest.webmanifest">
-    <meta name="theme-color" content="#b05530">
+    <!-- Colors the system bars of the installed app: the theme background (TabMatesTheme), so the
+         bars blend into the app. ApplySystemBars updates both once the app runs, to follow the
+         in-app theme setting. -->
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FAF9F7">
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#151413">
     <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <!-- iOS ignores the manifest; these give it standalone display + a home-screen title/icon. -->

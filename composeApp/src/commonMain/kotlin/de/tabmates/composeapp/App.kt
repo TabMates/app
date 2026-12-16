@@ -25,6 +25,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
@@ -264,6 +265,7 @@ fun App() {
             // per layout would announce the same removal twice.
             ObserveGroupRemovals(backStack = backStack, snackbarHostState = snackbarHostState)
             val isAndroidBrowser = remember { isAndroidBrowser() }
+            val hasOpaqueSystemNavigationBar = remember { hasOpaqueSystemNavigationBar() }
 
             if (currentKey is LoggedIn) {
                 val topBarActions = remember { TopBarActionsController() }
@@ -283,6 +285,14 @@ fun App() {
                     // in it would sit above the navigation bar and over-pad by that bar's height.
                     modifier = Modifier.imePadding(),
                     navigationSuiteType = navigationSuiteType,
+                    navigationSuiteColors =
+                        if (hasOpaqueSystemNavigationBar) {
+                            NavigationSuiteDefaults.colors(
+                                shortNavigationBarContainerColor = MaterialTheme.colorScheme.background,
+                            )
+                        } else {
+                            NavigationSuiteDefaults.colors()
+                        },
                     navigationItems = {
                         // The tab the stack is currently under, not just the top key: on wide
                         // windows the Groups tab keeps a GroupDetail entry stacked on it to fill

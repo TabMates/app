@@ -45,8 +45,13 @@ Android, iOS and desktop). Two pieces provide this, both shipped as static resou
 - **Web app manifest** — `manifest.webmanifest` (linked from `index.html`, plus `theme-color`,
   `apple-touch-icon` and the `apple-mobile-web-app-*` tags iOS needs since it ignores the
   manifest). Icons live in `icons/` (192/512 `any`, a 512 `maskable` on the brand background, a
-  180 apple-touch-icon, a 32 favicon). `theme_color` is the brand primary `#b05530`,
-  `background_color` `#fffbff`. The manifest and its same-origin PNG icons satisfy the deploy CSP
+  180 apple-touch-icon, a 32 favicon). `background_color` is the dark theme
+  background `#151413` on purpose: a manifest has no dark variant, and Chrome on Android can show
+  this color behind the system navigation bar in dark mode (without it, a near-white fallback),
+  while in light mode it paints the bar itself. The cost is a dark splash screen in light mode.
+  There is no `theme_color`, because newer Chrome versions paint the navigation bar with it in
+  both modes. The status bar follows the `theme-color` tags, which `ApplySystemBars` keeps in step
+  with the in-app theme. The manifest and its same-origin PNG icons satisfy the deploy CSP
   (`default-src`/`img-src 'self'`) as-is. `.webmanifest` is served `application/manifest+json` by
   Pages; if a host serves it wrong, rename to `manifest.json`.
 - **Offline app-shell cache** — folded **into `coi-serviceworker.js`**, not a second worker,

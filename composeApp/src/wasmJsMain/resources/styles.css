@@ -21,7 +21,8 @@ html, body {
 }
 
 /* Behind the Compose canvas: matches the theme background (TabMatesTheme), so any area the canvas
-   does not cover yet (first paint, rotation) is not white. */
+   does not cover yet (first paint, rotation) is not white. ApplySystemBars overrides it once the
+   app runs, so that it follows the in-app theme setting. */
 html {
     background-color: #FAF9F7;
 }
