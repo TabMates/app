@@ -10,8 +10,7 @@
   "orientation": "portrait",
   "lang": "en",
   "dir": "ltr",
-  "theme_color": "#b05530",
-  "background_color": "#fffbff",
+  "background_color": "#151413",
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },

@@ -1,12 +1,10 @@
 package de.tabmates.composeapp.promo
 
+import de.tabmates.composeapp.isAndroidUserAgent
+import de.tabmates.composeapp.isInstalledWebApp
 import kotlinx.browser.window
 
-private const val STANDALONE_QUERY = "(display-mode: standalone)"
-
-actual fun isAndroidBrowser(): Boolean =
-    window.navigator.userAgent.contains("Android", ignoreCase = true) &&
-        !window.matchMedia(STANDALONE_QUERY).matches
+actual fun isAndroidBrowser(): Boolean = isAndroidUserAgent() && !isInstalledWebApp()
 
 actual fun openAppPromoTarget(url: String) {
     window.location.href = url

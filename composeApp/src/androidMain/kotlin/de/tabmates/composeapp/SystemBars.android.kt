@@ -22,3 +22,5 @@ actual fun ApplySystemBars(darkTheme: Boolean) {
         )
     }
 }
+
+actual fun hasOpaqueSystemNavigationBar(): Boolean = false
