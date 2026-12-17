@@ -1,0 +1,6 @@
+Version 0.2.3:
+* Fresh, calmer design across every screen
+* Clearer buttons and labels, e.g. "Send reset link" instead of "Submit"
+* Avatars now keep the same color on every screen and device
+* Settle up shows full names and puts the amount first
+* Under-the-hood updates for better stability
