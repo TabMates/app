@@ -1,0 +1,6 @@
+Version 0.2.3:
+* Neues, ruhigeres Design auf allen Bildschirmen
+* Klarere Buttons und Beschriftungen, z. B. „Link senden" statt „Absenden"
+* Avatare haben jetzt auf allen Bildschirmen und Geräten dieselbe Farbe
+* Ausgleichen zeigt volle Namen und stellt den Betrag an den Anfang
+* Technische Verbesserungen für mehr Stabilität
