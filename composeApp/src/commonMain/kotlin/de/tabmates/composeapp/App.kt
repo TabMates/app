@@ -138,6 +138,9 @@ private fun rememberEntryDecorators(backStack: NavBackStack<NavKey>): List<NavEn
 private const val NAV_TRANSITION_DURATION_MS = 300
 private const val PREDICTIVE_POP_EXIT_TARGET_SCALE = 0.92f
 
+// Real keyboards are hundreds of dp tall; anything below this is a rounding remainder.
+private val KEYBOARD_OPEN_THRESHOLD = 48.dp
+
 private val navTransition: ContentTransform
     get() =
         ContentTransform(
@@ -271,8 +274,11 @@ fun App() {
                 val topBarActions = remember { TopBarActionsController() }
                 // Hide the navigation bar while typing: the keyboard already owns the bottom of
                 // the screen, and stacking the bar on top of it would eat another ~88dp from the
-                // screen the user is filling in.
-                val isKeyboardOpen = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+                // screen the user is filling in. A threshold, not > 0: the browser can report the
+                // sub-pixel gap between its integer innerHeight and the canvas as a 1px keyboard.
+                val density = LocalDensity.current
+                val isKeyboardOpen =
+                    WindowInsets.ime.getBottom(density) > with(density) { KEYBOARD_OPEN_THRESHOLD.roundToPx() }
                 val navigationSuiteType =
                     if (isKeyboardOpen) {
                         NavigationSuiteType.None
