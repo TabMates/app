@@ -1,0 +1,2 @@
+Version 0.2.4:
+* Web app: the navigation bar shows again on Android, in the browser and when installed

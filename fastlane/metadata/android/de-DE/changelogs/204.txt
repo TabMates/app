@@ -1,0 +1,2 @@
+Version 0.2.4:
+* Web-App: Die Navigationsleiste wird auf Android wieder angezeigt, im Browser und als installierte App
