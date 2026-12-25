@@ -1,7 +1,9 @@
 package de.tabmates.features.tabgroup.presentation.navigation.groupdetail
 
 import de.tabmates.core.presentation.format.NumberSymbols
+import de.tabmates.features.tabgroup.domain.balance.SimplifiedDebt
 import de.tabmates.features.tabgroup.domain.models.GroupBalance
+import de.tabmates.features.tabgroup.domain.models.ParticipantType
 import de.tabmates.features.tabgroup.presentation.navigation.creategroup.FakeCurrencyRepository
 import de.tabmates.features.tabgroup.presentation.navigation.creategroup.FakeGroupRepository
 import de.tabmates.features.tabgroup.presentation.testing.FakeActivityRepository
@@ -207,6 +209,63 @@ class GroupDetailViewModelTest {
         }
 
     @Test
+    fun debtsNameWhoPaysWhomBetweenPlaceholders() =
+        runTest(testDispatcher) {
+            // user-1 only manages the group; everyone with money in it is a placeholder.
+            val groupRepo =
+                FakeGroupRepository(
+                    initialGroups =
+                        listOf(
+                            Fixtures.group(
+                                id = "g1",
+                                participants =
+                                    setOf(
+                                        Fixtures.participant("user-1", "Alice"),
+                                        Fixtures.participant("p-1", "Bob", ParticipantType.PLACEHOLDER),
+                                        Fixtures.participant("p-2", "Cara", ParticipantType.PLACEHOLDER),
+                                        Fixtures.participant("p-3", "Dan", ParticipantType.PLACEHOLDER),
+                                    ),
+                            ),
+                        ),
+                )
+            val tabEntryRepo = FakeTabEntryRepository()
+            tabEntryRepo.emit(
+                groupId = "g1",
+                entries =
+                    listOf(
+                        Fixtures.expense(
+                            id = "e1",
+                            groupId = "g1",
+                            amount = 60.0,
+                            paidByUserId = "p-1",
+                            splits =
+                                listOf(
+                                    Fixtures.split(participantId = "p-1", resolvedAmount = 20.0),
+                                    Fixtures.split(participantId = "p-2", resolvedAmount = 10.0),
+                                    Fixtures.split(participantId = "p-3", resolvedAmount = 30.0),
+                                ),
+                        ),
+                    ),
+            )
+            val viewModel =
+                createViewModel(
+                    groupId = "g1",
+                    groupRepository = groupRepo,
+                    tabEntryRepository = tabEntryRepo,
+                )
+            activateState(viewModel)
+            advanceUntilIdle()
+
+            assertEquals(
+                listOf(
+                    SimplifiedDebt(fromUserId = "p-3", toUserId = "p-1", amount = 30.0),
+                    SimplifiedDebt(fromUserId = "p-2", toUserId = "p-1", amount = 10.0),
+                ),
+                viewModel.state.value.debts,
+            )
+        }
+
+    @Test
     fun settledGroupHasNoOutstandingDebts() =
         runTest(testDispatcher) {
             val groupRepo =
@@ -216,6 +275,10 @@ class GroupDetailViewModelTest {
             advanceUntilIdle()
 
             assertFalse(viewModel.state.value.hasOutstandingDebts)
+            assertTrue(
+                viewModel.state.value.debts
+                    .isEmpty(),
+            )
         }
 
     @Test
@@ -301,6 +364,10 @@ class GroupDetailViewModelTest {
             assertEquals(-50.0, state.memberNetBalances["user-2"])
             assertTrue(state.hasOutstandingDebts)
             assertEquals("Bob", state.participantsById["user-2"]?.username)
+            assertEquals(
+                listOf(SimplifiedDebt(fromUserId = "user-2", toUserId = "user-1", amount = 50.0)),
+                state.debts,
+            )
         }
 
     @Test

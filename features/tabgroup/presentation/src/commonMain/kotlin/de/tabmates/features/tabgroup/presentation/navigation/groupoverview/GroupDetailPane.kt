@@ -66,6 +66,7 @@ import de.tabmates.core.designsystem.theme.extended
 import de.tabmates.core.presentation.format.AmountSign
 import de.tabmates.core.presentation.share.LinkShareResult
 import de.tabmates.core.presentation.share.rememberLinkSharer
+import de.tabmates.features.tabgroup.domain.balance.SimplifiedDebt
 import de.tabmates.features.tabgroup.domain.balance.UserBalanceCalculator
 import de.tabmates.features.tabgroup.domain.currency.CurrencyConverter
 import de.tabmates.features.tabgroup.domain.models.Currency
@@ -90,6 +91,10 @@ import tabmatesapp.features.tabgroup.presentation.generated.resources.group_sett
 import tabmatesapp.features.tabgroup.presentation.generated.resources.groups_detail_across_people
 import tabmatesapp.features.tabgroup.presentation.generated.resources.groups_detail_add_entry
 import tabmatesapp.features.tabgroup.presentation.generated.resources.groups_detail_back_cd
+import tabmatesapp.features.tabgroup.presentation.generated.resources.groups_detail_debt_gets_from
+import tabmatesapp.features.tabgroup.presentation.generated.resources.groups_detail_debt_gets_from_you
+import tabmatesapp.features.tabgroup.presentation.generated.resources.groups_detail_debt_pays_to
+import tabmatesapp.features.tabgroup.presentation.generated.resources.groups_detail_debt_pays_you
 import tabmatesapp.features.tabgroup.presentation.generated.resources.groups_detail_empty_expenses
 import tabmatesapp.features.tabgroup.presentation.generated.resources.groups_detail_gets_back
 import tabmatesapp.features.tabgroup.presentation.generated.resources.groups_detail_invite
@@ -147,6 +152,7 @@ internal fun GroupDetailPane(
     entries: List<TabEntry>,
     memberNetBalances: Map<String, Double>,
     hasOutstandingDebts: Boolean,
+    debts: List<SimplifiedDebt>,
     currencyByCode: Map<String, Currency>,
     ratesByCurrency: Map<String, Double>,
     historySections: List<ActivitySection>,
@@ -282,6 +288,8 @@ internal fun GroupDetailPane(
                     currentUserId = currentUserId,
                     memberNetBalances = memberNetBalances,
                     hasOutstandingDebts = hasOutstandingDebts,
+                    debts = debts,
+                    participantsById = participantsById,
                     onSettleUpClick = onSettleUpClick,
                 )
             }
@@ -883,6 +891,8 @@ private fun BalancesTab(
     currentUserId: String,
     memberNetBalances: Map<String, Double>,
     hasOutstandingDebts: Boolean,
+    debts: List<SimplifiedDebt>,
+    participantsById: Map<String, GroupParticipant>,
     onSettleUpClick: () -> Unit,
 ) {
     Column(
@@ -912,12 +922,47 @@ private fun BalancesTab(
                     participant = participant,
                     isFormerMember = participant.userId in formerMemberIds,
                     balance = GroupBalance.fromNet(memberNetBalances[participant.userId] ?: 0.0),
+                    debtLines =
+                        debts.mapNotNull { debt ->
+                            debtLine(debt, participant.userId, currentUserId, participantsById, item)
+                        },
                     item = item,
                     onClick = onSettleUpClick,
                 )
             }
         }
     }
+}
+
+/**
+ * [debt] told from [userId]'s side, or null when they are not part of it. Worded as a payment, not
+ * as borrowing: after simplification the two may never have shared an expense directly.
+ */
+@Composable
+private fun debtLine(
+    debt: SimplifiedDebt,
+    userId: String,
+    currentUserId: String,
+    participantsById: Map<String, GroupParticipant>,
+    item: GroupOverviewItem,
+): String? {
+    val isPayer = debt.fromUserId == userId
+    if (!isPayer && debt.toUserId != userId) return null
+    val otherUserId = if (isPayer) debt.toUserId else debt.fromUserId
+    val amount = formatAmount(item, debt.amount)
+    if (otherUserId == currentUserId) {
+        return stringResource(
+            if (isPayer) Res.string.groups_detail_debt_pays_you else Res.string.groups_detail_debt_gets_from_you,
+            amount,
+        )
+    }
+    val otherName =
+        participantsById[otherUserId]?.username ?: stringResource(Res.string.expense_detail_removed_member)
+    return stringResource(
+        if (isPayer) Res.string.groups_detail_debt_pays_to else Res.string.groups_detail_debt_gets_from,
+        amount,
+        otherName,
+    )
 }
 
 @Composable
@@ -965,6 +1010,7 @@ private fun PerPersonRow(
     participant: GroupParticipant,
     isFormerMember: Boolean,
     balance: GroupBalance,
+    debtLines: List<String>,
     item: GroupOverviewItem,
     onClick: () -> Unit,
 ) {
@@ -1005,39 +1051,52 @@ private fun PerPersonRow(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            UserAvatar(initials = participant.initials, colorSeed = participant.userId)
-            HorizontalSpacer(12.dp)
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = participant.username,
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Medium,
-                )
-                Text(
-                    text = verb,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                UserAvatar(initials = participant.initials, colorSeed = participant.userId)
+                HorizontalSpacer(12.dp)
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = participant.username,
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.Medium,
+                    )
+                    Text(
+                        text = verb,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                if (amountText != null) {
+                    Text(
+                        text = amountText,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Medium,
+                        color = amountColor,
+                    )
+                }
+                HorizontalSpacer(8.dp)
+                Icon(
+                    imageVector = vectorResource(Res.drawable.ic_chevron_right),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(18.dp),
                 )
             }
-            if (amountText != null) {
-                Text(
-                    text = amountText,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Medium,
-                    color = amountColor,
-                )
+            // Below the row rather than beside the amount, so long names get the card's full width.
+            if (debtLines.isNotEmpty()) {
+                VerticalSpacer(8.dp)
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    debtLines.forEach { line ->
+                        Text(
+                            text = line,
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
+                }
             }
-            HorizontalSpacer(8.dp)
-            Icon(
-                imageVector = vectorResource(Res.drawable.ic_chevron_right),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(18.dp),
-            )
         }
     }
 }

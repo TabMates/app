@@ -111,6 +111,7 @@ fun GroupDetailRoot(
             entries = state.entries,
             memberNetBalances = state.memberNetBalances,
             hasOutstandingDebts = state.hasOutstandingDebts,
+            debts = state.debts,
             currencyByCode = state.currencyByCode,
             ratesByCurrency = state.ratesByCurrency,
             historySections = state.historySections,

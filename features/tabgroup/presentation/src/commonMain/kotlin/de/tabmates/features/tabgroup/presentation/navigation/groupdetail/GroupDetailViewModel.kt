@@ -3,9 +3,13 @@ package de.tabmates.features.tabgroup.presentation.navigation.groupdetail
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.tabmates.core.domain.auth.CurrentAccount
+import de.tabmates.core.presentation.format.DEFAULT_CURRENCY_DECIMALS
 import de.tabmates.core.presentation.format.NumberSymbols
+import de.tabmates.core.presentation.format.amountEpsilon
 import de.tabmates.features.tabgroup.domain.activity.ActivityFeedItem
 import de.tabmates.features.tabgroup.domain.activity.ActivityRepository
+import de.tabmates.features.tabgroup.domain.balance.DebtSimplifier
+import de.tabmates.features.tabgroup.domain.balance.SimplifiedDebt
 import de.tabmates.features.tabgroup.domain.balance.UserBalanceCalculator
 import de.tabmates.features.tabgroup.domain.currency.CurrencyConversion
 import de.tabmates.features.tabgroup.domain.currency.CurrencyRepository
@@ -65,6 +69,11 @@ data class GroupDetailState(
     val memberNetBalances: Map<String, Double> = emptyMap(),
     /** True while any member's overall net is not settled — gates the Settle Up entry point. */
     val hasOutstandingDebts: Boolean = false,
+    /**
+     * Who pays whom to settle the group, largest first. The same plan the Settle Up screen offers,
+     * so the two never disagree; covers debts between other members and placeholders too.
+     */
+    val debts: List<SimplifiedDebt> = emptyList(),
     val currencyByCode: Map<String, Currency> = emptyMap(),
     val ratesByCurrency: Map<String, Double> = emptyMap(),
     /** This group's activity log, newest first, for the History tab. */
@@ -118,11 +127,12 @@ class GroupDetailViewModel(
             val conversion = group?.let { CurrencyConversion.from(it.defaultCurrencyCode, rates) }
             val activeMembers = group?.participants?.toList().orEmpty()
             val activeMemberIds = activeMembers.map { it.userId }.toSet()
+            val referencedIds = visibleEntries.referencedParticipantIds()
             // Removal only drops membership: a former member's expenses and splits stay, so their
             // balance is still part of this group's maths and leaving them out stops the numbers
             // adding up. Ones who came out even carry no information, so they stay hidden.
             val formerNetBalances =
-                (visibleEntries.referencedParticipantIds() - activeMemberIds)
+                (referencedIds - activeMemberIds)
                     .associateWith { userId ->
                         UserBalanceCalculator.computeNet(visibleEntries, userId, conversion)
                     }.filterValues { GroupBalance.fromNet(it) != GroupBalance.Settled }
@@ -135,9 +145,17 @@ class GroupDetailViewModel(
                 formerNetBalances.keys.mapNotNull { userId ->
                     history.participants.firstOrNull { it.userId == userId }
                 }
+            val currency = currencies.firstOrNull { it.code == group?.defaultCurrencyCode }
+            val debts =
+                DebtSimplifier
+                    .simplifyFromEntries(
+                        entries = visibleEntries,
+                        participantIds = activeMemberIds + referencedIds,
+                        conversion = conversion,
+                        epsilon = amountEpsilon(currency?.decimalDigits ?: DEFAULT_CURRENCY_DECIMALS),
+                    ).sortedByDescending { it.amount }
             val item =
                 group?.let {
-                    val currency = currencies.firstOrNull { c -> c.code == it.defaultCurrencyCode }
                     it.toUiItem(currency).withStats(entries, currentUserId, conversion)
                 }
             GroupDetailState(
@@ -159,6 +177,7 @@ class GroupDetailViewModel(
                 memberNetBalances = memberNetBalances,
                 hasOutstandingDebts =
                     memberNetBalances.values.any { GroupBalance.fromNet(it) != GroupBalance.Settled },
+                debts = debts,
                 currencyByCode = currencies.associateBy { it.code },
                 ratesByCurrency = rates.associate { it.currencyCode to it.rateToBase },
                 historySections =
