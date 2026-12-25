@@ -6,6 +6,7 @@ import de.tabmates.core.domain.auth.SessionStorage
 import de.tabmates.core.domain.auth.UserType
 import de.tabmates.core.domain.auth.UserWithPendingEmail
 import de.tabmates.core.domain.sync.PendingWrites
+import de.tabmates.core.domain.util.DataError
 import de.tabmates.core.domain.util.Result
 import de.tabmates.features.authentication.testing.FakeAuthService
 import de.tabmates.features.notifications.domain.PushNotificationController
@@ -197,6 +198,51 @@ class ProfileViewModelTest {
             assertFalse(viewModel.state.value.showSignOutDialog)
             assertEquals(1, pushNotificationController.stopCalls)
             // Revoked with the refresh token that was still in the session at the time.
+            assertEquals(listOf("refresh"), authService.logoutCalls)
+            assertTrue(authService.deleteAccountCalls.isEmpty())
+            assertNull(sessionStorage.get())
+        }
+
+    @Test
+    fun guestSignOutDeletesTheAccount() =
+        runTest(testDispatcher) {
+            val authService = FakeAuthService()
+            val sessionStorage = FakeSessionStorage(initial = guestAuthInfo())
+            val viewModel = createViewModel(authService = authService, sessionStorage = sessionStorage)
+            subscribeToState(viewModel)
+
+            viewModel.events.test {
+                viewModel.onConfirmSignOut()
+                advanceUntilIdle()
+                assertIs<ProfileEvent.SignedOut>(awaitItem())
+                cancelAndConsumeRemainingEvents()
+            }
+
+            assertEquals(listOf<String?>(null), authService.deleteAccountCalls)
+            // The deletion already takes the refresh tokens with it.
+            assertTrue(authService.logoutCalls.isEmpty())
+            assertNull(sessionStorage.get())
+        }
+
+    @Test
+    fun guestSignOutStillWorksWhenTheDeletionFails() =
+        runTest(testDispatcher) {
+            val authService =
+                FakeAuthService(
+                    deleteAccountResult = Result.Failure(DataError.Remote.NO_INTERNET),
+                    logoutResult = Result.Failure(DataError.Remote.NO_INTERNET),
+                )
+            val sessionStorage = FakeSessionStorage(initial = guestAuthInfo())
+            val viewModel = createViewModel(authService = authService, sessionStorage = sessionStorage)
+            subscribeToState(viewModel)
+
+            viewModel.events.test {
+                viewModel.onConfirmSignOut()
+                advanceUntilIdle()
+                assertIs<ProfileEvent.SignedOut>(awaitItem())
+                cancelAndConsumeRemainingEvents()
+            }
+
             assertEquals(listOf("refresh"), authService.logoutCalls)
             assertNull(sessionStorage.get())
         }
