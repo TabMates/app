@@ -16,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -58,10 +59,14 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         handleIntent(intent)
-        requestNotificationPermissionIfNeeded()
 
         setContent {
-            App()
+            App(
+                signedInContent = {
+                    // Pushes only ever concern an account, so don't ask on the welcome screen.
+                    LaunchedEffect(Unit) { requestNotificationPermissionIfNeeded() }
+                },
+            )
             notificationPrompt?.let { prompt ->
                 MaterialTheme {
                     NotificationPermissionDialog(

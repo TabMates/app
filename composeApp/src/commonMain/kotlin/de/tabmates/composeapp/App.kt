@@ -161,9 +161,13 @@ private val predictivePopTransition: ContentTransform
                 ) + fadeOut(tween(NAV_TRANSITION_DURATION_MS)),
         )
 
+/**
+ * @param signedInContent composed only while a session is active, for platform hooks that make no
+ *   sense before that — e.g. Android asking for the notification permission.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun App() {
+fun App(signedInContent: @Composable () -> Unit = {}) {
     KoinApplication(
         configuration = koinConfiguration<TabMatesKoinApp>(),
     ) {
@@ -186,6 +190,8 @@ fun App() {
             AppUpdateGate()
 
             val sessionState by mainViewModel.sessionState.collectAsStateWithLifecycle()
+
+            if (sessionState == SessionShellState.Active) signedInContent()
 
             // Start sync coordinators off the main thread, post-first-frame.
             // Keeps KSafe construction + repository graph off the startup critical path.
