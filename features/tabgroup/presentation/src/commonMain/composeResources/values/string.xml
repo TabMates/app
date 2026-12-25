@@ -128,6 +128,10 @@
     <string name="groups_detail_across_people">across %1$d people</string>
     <string name="groups_detail_gets_back">lent</string>
     <string name="groups_detail_owes">borrowed</string>
+    <string name="groups_detail_debt_pays_to">pays %1$s to %2$s</string>
+    <string name="groups_detail_debt_pays_you">pays you %1$s</string>
+    <string name="groups_detail_debt_gets_from">gets %1$s from %2$s</string>
+    <string name="groups_detail_debt_gets_from_you">gets %1$s from you</string>
     <string name="groups_detail_empty_expenses">No expenses yet</string>
     <string name="groups_detail_paid_by_you">You paid %1$s</string>
     <string name="groups_detail_paid_by">%1$s paid %2$s</string>
