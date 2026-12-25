@@ -20,7 +20,6 @@ actual class PlatformTabgroupDataModule {
     fun provideDatabase(factory: DatabaseFactory): TabMatesDatabase =
         factory
             .create()
-            .fallbackToDestructiveMigration(dropAllTables = true)
             .build()
 
     @Single
