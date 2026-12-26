@@ -248,6 +248,63 @@ class ProfileViewModelTest {
         }
 
     @Test
+    fun convertedGuestSignOutKeepsTheAccount() =
+        runTest(testDispatcher) {
+            val sessionStorage = FakeSessionStorage(initial = guestAuthInfo())
+            // The link was confirmed elsewhere, so this device finds out when it re-reads the
+            // account. Like the real service, that writes the new user type into the session.
+            val authService =
+                object : FakeAuthService() {
+                    override suspend fun refreshAccount(): Result<UserWithPendingEmail, DataError.Remote> {
+                        sessionStorage.set(FakeSessionStorage.DEFAULT_AUTH_INFO)
+                        return Result.Success(
+                            UserWithPendingEmail(user = FakeSessionStorage.DEFAULT_USER, pendingEmail = null),
+                        )
+                    }
+                }
+            val viewModel = createViewModel(authService = authService, sessionStorage = sessionStorage)
+            subscribeToState(viewModel)
+
+            viewModel.events.test {
+                viewModel.onSignOutClick()
+                advanceUntilIdle()
+                assertIs<ProfileEvent.SignedOut>(awaitItem())
+                cancelAndConsumeRemainingEvents()
+            }
+
+            assertTrue(authService.deleteAccountCalls.isEmpty())
+            assertEquals(listOf("refresh"), authService.logoutCalls)
+            assertNull(sessionStorage.get())
+        }
+
+    @Test
+    fun convertedGuestSignOutWithAStaleSessionFallsBackToLogout() =
+        runTest(testDispatcher) {
+            // The account was converted, but this device could not re-read it and still takes it
+            // for a guest. The server answers 401 to deleting a registered account without its
+            // password, so what protects the account is never sending one.
+            val authService =
+                FakeAuthService(
+                    refreshAccountResult = Result.Failure(DataError.Remote.NO_INTERNET),
+                    deleteAccountResult = Result.Failure(DataError.Remote.UNAUTHORIZED),
+                )
+            val sessionStorage = FakeSessionStorage(initial = guestAuthInfo())
+            val viewModel = createViewModel(authService = authService, sessionStorage = sessionStorage)
+            subscribeToState(viewModel)
+
+            viewModel.events.test {
+                viewModel.onConfirmSignOut()
+                advanceUntilIdle()
+                assertIs<ProfileEvent.SignedOut>(awaitItem())
+                cancelAndConsumeRemainingEvents()
+            }
+
+            assertEquals(listOf<String?>(null), authService.deleteAccountCalls)
+            assertEquals(listOf("refresh"), authService.logoutCalls)
+            assertNull(sessionStorage.get())
+        }
+
+    @Test
     fun confirmSignOutUnregistersDeviceWhileSessionIsStillValid() =
         runTest(testDispatcher) {
             val sessionStorage = FakeSessionStorage()
