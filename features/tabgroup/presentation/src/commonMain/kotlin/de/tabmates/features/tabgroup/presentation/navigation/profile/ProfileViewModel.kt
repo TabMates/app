@@ -6,6 +6,7 @@ import de.tabmates.core.domain.auth.SessionStorage
 import de.tabmates.core.domain.auth.UserType
 import de.tabmates.core.domain.auth.initials
 import de.tabmates.core.domain.sync.PendingWrites
+import de.tabmates.core.domain.util.Result
 import de.tabmates.core.domain.util.onSuccess
 import de.tabmates.features.authentication.domain.AuthService
 import de.tabmates.features.notifications.domain.PushNotificationController
@@ -113,10 +114,21 @@ class ProfileViewModel(
             // bearer token, and both calls below clear it. Doing this after would 401 and silently
             // leave a stale token on the server, so the device would keep receiving pushes.
             pushNotificationController.stop()
-            // Result intentionally ignored: a failed revoke leaves the refresh token live on the
-            // server until it expires, which is the accepted cost of sign-out always working —
-            // stranding the user in a signed-in app because the network was down is worse.
-            authService.logout(sessionStorage.get()?.refreshToken.orEmpty())
+            val session = sessionStorage.get()
+            // Nobody can get back into a guest account after this, so delete it instead of leaving
+            // it behind on the server. Read from the session rather than `state`, whose initial
+            // value claims a registered account.
+            val isGuestDeleted =
+                session?.user?.userType == UserType.ANONYMOUS &&
+                    authService.deleteAccount(password = null) is Result.Success
+            // Also the fallback when the deletion fails: offline, or refused because the account was
+            // upgraded on another device. An orphaned guest is left to the server's inactivity sweep.
+            if (!isGuestDeleted) {
+                // Result intentionally ignored: a failed revoke leaves the refresh token live on the
+                // server until it expires, which is the accepted cost of sign-out always working —
+                // stranding the user in a signed-in app because the network was down is worse.
+                authService.logout(session?.refreshToken.orEmpty())
+            }
             sessionStorage.set(null)
             eventChannel.send(ProfileEvent.SignedOut)
         }
