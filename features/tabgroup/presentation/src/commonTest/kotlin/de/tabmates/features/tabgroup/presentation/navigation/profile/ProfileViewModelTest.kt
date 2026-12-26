@@ -6,6 +6,7 @@ import de.tabmates.core.domain.auth.SessionStorage
 import de.tabmates.core.domain.auth.UserType
 import de.tabmates.core.domain.auth.UserWithPendingEmail
 import de.tabmates.core.domain.sync.PendingWrites
+import de.tabmates.core.domain.util.DataError
 import de.tabmates.core.domain.util.Result
 import de.tabmates.features.authentication.testing.FakeAuthService
 import de.tabmates.features.notifications.domain.PushNotificationController
@@ -197,6 +198,108 @@ class ProfileViewModelTest {
             assertFalse(viewModel.state.value.showSignOutDialog)
             assertEquals(1, pushNotificationController.stopCalls)
             // Revoked with the refresh token that was still in the session at the time.
+            assertEquals(listOf("refresh"), authService.logoutCalls)
+            assertTrue(authService.deleteAccountCalls.isEmpty())
+            assertNull(sessionStorage.get())
+        }
+
+    @Test
+    fun guestSignOutDeletesTheAccount() =
+        runTest(testDispatcher) {
+            val authService = FakeAuthService()
+            val sessionStorage = FakeSessionStorage(initial = guestAuthInfo())
+            val viewModel = createViewModel(authService = authService, sessionStorage = sessionStorage)
+            subscribeToState(viewModel)
+
+            viewModel.events.test {
+                viewModel.onConfirmSignOut()
+                advanceUntilIdle()
+                assertIs<ProfileEvent.SignedOut>(awaitItem())
+                cancelAndConsumeRemainingEvents()
+            }
+
+            assertEquals(listOf<String?>(null), authService.deleteAccountCalls)
+            // The deletion already takes the refresh tokens with it.
+            assertTrue(authService.logoutCalls.isEmpty())
+            assertNull(sessionStorage.get())
+        }
+
+    @Test
+    fun guestSignOutStillWorksWhenTheDeletionFails() =
+        runTest(testDispatcher) {
+            val authService =
+                FakeAuthService(
+                    deleteAccountResult = Result.Failure(DataError.Remote.NO_INTERNET),
+                    logoutResult = Result.Failure(DataError.Remote.NO_INTERNET),
+                )
+            val sessionStorage = FakeSessionStorage(initial = guestAuthInfo())
+            val viewModel = createViewModel(authService = authService, sessionStorage = sessionStorage)
+            subscribeToState(viewModel)
+
+            viewModel.events.test {
+                viewModel.onConfirmSignOut()
+                advanceUntilIdle()
+                assertIs<ProfileEvent.SignedOut>(awaitItem())
+                cancelAndConsumeRemainingEvents()
+            }
+
+            assertEquals(listOf("refresh"), authService.logoutCalls)
+            assertNull(sessionStorage.get())
+        }
+
+    @Test
+    fun convertedGuestSignOutKeepsTheAccount() =
+        runTest(testDispatcher) {
+            val sessionStorage = FakeSessionStorage(initial = guestAuthInfo())
+            // The link was confirmed elsewhere, so this device finds out when it re-reads the
+            // account. Like the real service, that writes the new user type into the session.
+            val authService =
+                object : FakeAuthService() {
+                    override suspend fun refreshAccount(): Result<UserWithPendingEmail, DataError.Remote> {
+                        sessionStorage.set(FakeSessionStorage.DEFAULT_AUTH_INFO)
+                        return Result.Success(
+                            UserWithPendingEmail(user = FakeSessionStorage.DEFAULT_USER, pendingEmail = null),
+                        )
+                    }
+                }
+            val viewModel = createViewModel(authService = authService, sessionStorage = sessionStorage)
+            subscribeToState(viewModel)
+
+            viewModel.events.test {
+                viewModel.onSignOutClick()
+                advanceUntilIdle()
+                assertIs<ProfileEvent.SignedOut>(awaitItem())
+                cancelAndConsumeRemainingEvents()
+            }
+
+            assertTrue(authService.deleteAccountCalls.isEmpty())
+            assertEquals(listOf("refresh"), authService.logoutCalls)
+            assertNull(sessionStorage.get())
+        }
+
+    @Test
+    fun convertedGuestSignOutWithAStaleSessionFallsBackToLogout() =
+        runTest(testDispatcher) {
+            // The account was converted, but this device could not re-read it and still takes it
+            // for a guest. The server answers 401 to deleting a registered account without its
+            // password, so what protects the account is never sending one.
+            val authService =
+                FakeAuthService(
+                    refreshAccountResult = Result.Failure(DataError.Remote.NO_INTERNET),
+                    deleteAccountResult = Result.Failure(DataError.Remote.UNAUTHORIZED),
+                )
+            val sessionStorage = FakeSessionStorage(initial = guestAuthInfo())
+            val viewModel = createViewModel(authService = authService, sessionStorage = sessionStorage)
+            subscribeToState(viewModel)
+
+            viewModel.events.test {
+                viewModel.onConfirmSignOut()
+                advanceUntilIdle()
+                assertIs<ProfileEvent.SignedOut>(awaitItem())
+                cancelAndConsumeRemainingEvents()
+            }
+
+            assertEquals(listOf<String?>(null), authService.deleteAccountCalls)
             assertEquals(listOf("refresh"), authService.logoutCalls)
             assertNull(sessionStorage.get())
         }
