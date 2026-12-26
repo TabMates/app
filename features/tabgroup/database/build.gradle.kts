@@ -32,6 +32,14 @@ kotlin {
             }
         }
 
+        desktopTest {
+            dependencies {
+                implementation(libs.androidx.room3.testing)
+                implementation(libs.androidx.sqlite.bundled)
+                implementation(libs.kotlinx.coroutines.test)
+            }
+        }
+
         iosMain {
             dependencies {
             }

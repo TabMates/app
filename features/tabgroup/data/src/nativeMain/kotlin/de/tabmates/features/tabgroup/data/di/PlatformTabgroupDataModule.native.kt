@@ -21,7 +21,6 @@ actual class PlatformTabgroupDataModule {
         factory
             .create()
             .setDriver(BundledSQLiteDriver())
-            .fallbackToDestructiveMigration(dropAllTables = true)
             .build()
 
     @Single

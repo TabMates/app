@@ -21,7 +21,6 @@ actual class PlatformTabgroupDataModule {
         factory
             .create()
             .setDriver(createSQLiteWasmWorker())
-            .fallbackToDestructiveMigration(dropAllTables = true)
             .build()
 
     @Single
