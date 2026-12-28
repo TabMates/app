@@ -76,6 +76,7 @@ fun AppLockGate(
         if (viewModel.onPromptOpening()) launcher.launch(title = promptTitle, reason = promptReason)
     }
 
+    HideFromRecents(isHidden = state.isHiddenFromRecents, coverColor = MaterialTheme.colorScheme.background)
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.onEnteredBackground() }
     LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.onEnteredForeground() }
     ObserveAsEvents(viewModel.promptRequests) {

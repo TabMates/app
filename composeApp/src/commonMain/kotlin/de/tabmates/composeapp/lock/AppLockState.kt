@@ -11,6 +11,7 @@ enum class AppLockStatus {
 
 data class AppLockState(
     val status: AppLockStatus = AppLockStatus.RESOLVING,
+    val isEnabled: Boolean = false,
     /** Held back until the first unlock, so nothing else competes with the biometric prompt. */
     val hasBeenUnlocked: Boolean = false,
     /**
@@ -25,4 +26,8 @@ data class AppLockState(
     val pendingWriteCount: Int = 0,
     val showSignOutDialog: Boolean = false,
     val isSigningOut: Boolean = false,
-)
+) {
+    /** The lock screen itself has nothing to hide. */
+    val isHiddenFromRecents: Boolean
+        get() = isEnabled && status != AppLockStatus.LOCKED
+}

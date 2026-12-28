@@ -55,7 +55,6 @@ class AppLockViewModel(
     /** Asks the UI to open the prompt without waiting for a tap. */
     val promptRequests = promptChannel.receiveAsFlow()
 
-    private var isEnabled = false
     private var backgroundedAt: Instant? = null
 
     // Wall clock on purpose: a monotonic one stands still while the phone sleeps, which would leave
@@ -71,7 +70,7 @@ class AppLockViewModel(
         appPreferencesRepository
             .appLockEnabled()
             .onEach { enabled ->
-                isEnabled = enabled
+                _state.update { it.copy(isEnabled = enabled) }
                 when {
                     !enabled -> unlock()
                     // Only a launch starts out locked. Turning the setting on just took a
@@ -130,7 +129,7 @@ class AppLockViewModel(
             AppLockStatus.UNLOCKED -> {
                 // Outside the range also covers a clock that was set back in the meantime.
                 val isWithinGracePeriod = clock.now() - since in Duration.ZERO..<GRACE_PERIOD
-                if (isEnabled && hasLocalSession() && !isWithinGracePeriod) lock()
+                if (_state.value.isEnabled && hasLocalSession() && !isWithinGracePeriod) lock()
             }
 
             AppLockStatus.RESOLVING -> Unit

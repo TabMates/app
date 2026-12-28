@@ -179,6 +179,21 @@ class AppLockViewModelTest {
         }
 
     @Test
+    fun theOpenAppIsHiddenFromRecentsWhileTheSettingIsOn() =
+        runTest(testDispatcher) {
+            val viewModel = createViewModel()
+            assertFalse(viewModel.state.value.isHiddenFromRecents)
+
+            viewModel.onPromptOpening()
+            viewModel.onPromptResult(BiometricResult.SUCCESS)
+            assertTrue(viewModel.state.value.isHiddenFromRecents)
+
+            preferences.setAppLockEnabled(false)
+            advanceUntilIdle()
+            assertFalse(viewModel.state.value.isHiddenFromRecents)
+        }
+
+    @Test
     fun aShortTripToAnotherAppStaysUnlocked() =
         runTest(testDispatcher) {
             val viewModel = createUnlockedViewModel()
