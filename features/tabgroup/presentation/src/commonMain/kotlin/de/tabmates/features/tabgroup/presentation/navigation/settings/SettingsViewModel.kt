@@ -5,6 +5,9 @@ import androidx.lifecycle.viewModelScope
 import de.tabmates.core.domain.auth.SessionStorage
 import de.tabmates.core.domain.auth.UserType
 import de.tabmates.core.domain.auth.initials
+import de.tabmates.core.domain.biometric.BiometricAvailability
+import de.tabmates.core.domain.biometric.BiometricDevice
+import de.tabmates.core.domain.biometric.BiometricResult
 import de.tabmates.core.domain.preferences.AppPreferencesRepository
 import de.tabmates.core.domain.preferences.ThemeMode
 import de.tabmates.core.domain.util.onSuccess
@@ -27,18 +30,39 @@ class SettingsViewModel(
     private val appPreferencesRepository: AppPreferencesRepository,
     private val authService: AuthService,
     private val notificationPermissionController: NotificationPermissionController,
+    private val biometricDevice: BiometricDevice,
     sessionStorage: SessionStorage,
 ) : ViewModel() {
     private val pendingMigrationEmail = MutableStateFlow<String?>(null)
+
+    private val biometricAvailability = MutableStateFlow(BiometricAvailability.UNSUPPORTED)
+
+    private val hasAppLockVerificationFailed = MutableStateFlow(false)
+
+    private val appLock =
+        combine(
+            appPreferencesRepository.appLockEnabled(),
+            biometricAvailability,
+            hasAppLockVerificationFailed,
+            ::AppLockSetting,
+        )
+
+    // Grouped because `combine` has typed overloads for up to five flows.
+    private val notifications =
+        combine(
+            appPreferencesRepository.notificationsEnabled(),
+            notificationPermissionController.status,
+            ::Pair,
+        )
 
     val state: StateFlow<SettingsState> =
         combine(
             sessionStorage.authState,
             appPreferencesRepository.themeMode(),
-            appPreferencesRepository.notificationsEnabled(),
-            notificationPermissionController.status,
+            notifications,
             pendingMigrationEmail,
-        ) { auth, themeMode, notificationsEnabled, permissionStatus, migrationEmail ->
+            appLock,
+        ) { auth, themeMode, (notificationsEnabled, permissionStatus), migrationEmail, appLock ->
             val user = auth?.user
             SettingsState(
                 isLoading = false,
@@ -51,6 +75,7 @@ class SettingsViewModel(
                 themeMode = themeMode,
                 notificationsEnabled = notificationsEnabled,
                 notificationsPermissionBlocked = permissionStatus == NotificationPermissionStatus.DENIED,
+                appLock = appLock,
             )
         }.stateIn(
             scope = viewModelScope,
@@ -60,12 +85,21 @@ class SettingsViewModel(
 
     init {
         refreshNotificationPermission()
+        refreshBiometricAvailability()
         refreshAccount()
     }
 
     /** Re-read OS permission (call when the screen resumes — user may change it in settings). */
     fun refreshNotificationPermission() {
         viewModelScope.launch { notificationPermissionController.refresh() }
+    }
+
+    /** Re-read whether a screen lock is set up (call when the screen resumes, for the same reason). */
+    fun refreshBiometricAvailability() {
+        viewModelScope.launch {
+            val availability = biometricDevice.availability()
+            biometricAvailability.update { availability }
+        }
     }
 
     /**
@@ -97,5 +131,24 @@ class SettingsViewModel(
 
     fun onNotificationsToggle(enabled: Boolean) {
         viewModelScope.launch { appPreferencesRepository.setNotificationsEnabled(enabled) }
+    }
+
+    /**
+     * Turning the lock on goes through the prompt first, so a device whose prompt does not work
+     * cannot lock the user out of the app.
+     */
+    fun onAppLockVerified(result: BiometricResult) {
+        hasAppLockVerificationFailed.update { result == BiometricResult.FAILED }
+        if (result == BiometricResult.SUCCESS) {
+            viewModelScope.launch { appPreferencesRepository.setAppLockEnabled(true) }
+        }
+    }
+
+    fun onAppLockDisabled() {
+        hasAppLockVerificationFailed.update { false }
+        viewModelScope.launch {
+            appPreferencesRepository.setAppLockEnabled(false)
+            biometricDevice.forget()
+        }
     }
 }

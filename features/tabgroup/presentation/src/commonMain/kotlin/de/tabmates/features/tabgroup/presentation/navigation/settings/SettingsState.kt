@@ -1,5 +1,6 @@
 package de.tabmates.features.tabgroup.presentation.navigation.settings
 
+import de.tabmates.core.domain.biometric.BiometricAvailability
 import de.tabmates.core.domain.preferences.ThemeMode
 
 data class SettingsState(
@@ -18,4 +19,13 @@ data class SettingsState(
     val notificationsEnabled: Boolean = true,
     // OS notification permission is denied -> disable the toggle and show a banner.
     val notificationsPermissionBlocked: Boolean = false,
+    val appLock: AppLockSetting = AppLockSetting(),
+)
+
+data class AppLockSetting(
+    val isEnabled: Boolean = false,
+    // UNSUPPORTED hides the setting, NOT_ENROLLED disables it and says why.
+    val availability: BiometricAvailability = BiometricAvailability.UNSUPPORTED,
+    /** Turning it on asks once first; that prompt failed. */
+    val hasVerificationFailed: Boolean = false,
 )

@@ -48,4 +48,11 @@
     <string name="reauth_dialog_text_other">%1$d changes on this device haven't been synced and will be lost, along with the groups and entries stored here. This can't be undone.</string>
     <string name="reauth_dialog_confirm">Delete and continue</string>
     <string name="reauth_dialog_dismiss">Cancel</string>
+    <string name="app_lock_title">TabMates is locked</string>
+    <string name="app_lock_desc">Confirm it's you to see your groups</string>
+    <string name="app_lock_unlock">Unlock</string>
+    <string name="app_lock_failed">Couldn't confirm it's you. Please try again.</string>
+    <string name="app_lock_sign_out">Sign out instead</string>
+    <string name="app_lock_prompt_title">Unlock TabMates</string>
+    <string name="app_lock_prompt_reason">Confirm it's you to open TabMates</string>
 </resources>

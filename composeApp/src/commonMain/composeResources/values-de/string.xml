@@ -48,4 +48,11 @@
     <string name="reauth_dialog_text_other">%1$d Änderungen auf diesem Gerät wurden noch nicht synchronisiert und gehen zusammen mit den hier gespeicherten Gruppen und Einträgen verloren. Das lässt sich nicht rückgängig machen.</string>
     <string name="reauth_dialog_confirm">Löschen und fortfahren</string>
     <string name="reauth_dialog_dismiss">Abbrechen</string>
+    <string name="app_lock_title">TabMates ist gesperrt</string>
+    <string name="app_lock_desc">Bestätige, dass du es bist, um deine Gruppen zu sehen</string>
+    <string name="app_lock_unlock">Entsperren</string>
+    <string name="app_lock_failed">Das konnte nicht bestätigt werden. Bitte versuche es erneut.</string>
+    <string name="app_lock_sign_out">Stattdessen abmelden</string>
+    <string name="app_lock_prompt_title">TabMates entsperren</string>
+    <string name="app_lock_prompt_reason">Bestätige, dass du es bist, um TabMates zu öffnen</string>
 </resources>

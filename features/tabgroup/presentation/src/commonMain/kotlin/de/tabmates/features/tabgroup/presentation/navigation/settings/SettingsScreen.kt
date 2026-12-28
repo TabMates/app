@@ -40,8 +40,10 @@ import de.tabmates.core.designsystem.spacer.HorizontalSpacer
 import de.tabmates.core.designsystem.spacer.VerticalSpacer
 import de.tabmates.core.designsystem.text.SectionLabel
 import de.tabmates.core.designsystem.theme.TabMatesTheme
+import de.tabmates.core.domain.biometric.BiometricAvailability
 import de.tabmates.core.domain.legal.LegalUrls
 import de.tabmates.core.domain.preferences.ThemeMode
+import de.tabmates.core.presentation.biometric.rememberBiometricLauncher
 import de.tabmates.features.tabgroup.presentation.navigation.groupoverview.UserAvatar
 import de.tabmates.features.tabgroup.presentation.navigation.profile.PendingMigrationBanner
 import org.jetbrains.compose.resources.DrawableResource
@@ -53,11 +55,18 @@ import tabmatesapp.features.tabgroup.presentation.generated.resources.ic_chevron
 import tabmatesapp.features.tabgroup.presentation.generated.resources.ic_dark_mode
 import tabmatesapp.features.tabgroup.presentation.generated.resources.ic_info
 import tabmatesapp.features.tabgroup.presentation.generated.resources.ic_light_mode
+import tabmatesapp.features.tabgroup.presentation.generated.resources.ic_lock
 import tabmatesapp.features.tabgroup.presentation.generated.resources.ic_notifications
 import tabmatesapp.features.tabgroup.presentation.generated.resources.ic_palette
 import tabmatesapp.features.tabgroup.presentation.generated.resources.ic_settings
 import tabmatesapp.features.tabgroup.presentation.generated.resources.ic_shield
 import tabmatesapp.features.tabgroup.presentation.generated.resources.profile_upgrade_account_title
+import tabmatesapp.features.tabgroup.presentation.generated.resources.settings_app_lock
+import tabmatesapp.features.tabgroup.presentation.generated.resources.settings_app_lock_caption
+import tabmatesapp.features.tabgroup.presentation.generated.resources.settings_app_lock_failed
+import tabmatesapp.features.tabgroup.presentation.generated.resources.settings_app_lock_not_enrolled
+import tabmatesapp.features.tabgroup.presentation.generated.resources.settings_app_lock_prompt_reason
+import tabmatesapp.features.tabgroup.presentation.generated.resources.settings_app_lock_prompt_title
 import tabmatesapp.features.tabgroup.presentation.generated.resources.settings_app_version
 import tabmatesapp.features.tabgroup.presentation.generated.resources.settings_notifications
 import tabmatesapp.features.tabgroup.presentation.generated.resources.settings_notifications_blocked
@@ -94,10 +103,15 @@ fun SettingsRoot(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
+    val appLockPromptTitle = stringResource(Res.string.settings_app_lock_prompt_title)
+    val appLockPromptReason = stringResource(Res.string.settings_app_lock_prompt_reason)
+    val biometricLauncher = rememberBiometricLauncher(onResult = viewModel::onAppLockVerified)
+
     // Re-check the OS permission whenever the screen resumes (user may grant it in settings), and
     // the account with it — an upgrade is usually confirmed in a mail client, i.e. off this screen.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         viewModel.refreshNotificationPermission()
+        viewModel.refreshBiometricAvailability()
         viewModel.refreshAccount()
     }
 
@@ -105,6 +119,13 @@ fun SettingsRoot(
         state = state,
         onThemeSelected = viewModel::onThemeSelected,
         onNotificationsToggle = viewModel::onNotificationsToggle,
+        onAppLockToggle = { enabled ->
+            if (enabled) {
+                biometricLauncher.launch(title = appLockPromptTitle, reason = appLockPromptReason)
+            } else {
+                viewModel.onAppLockDisabled()
+            }
+        },
         onOpenNotificationSettings = viewModel::onOpenNotificationSettings,
         onProfileClick = onProfileClick,
         onUpgradeAccount = onUpgradeAccount,
@@ -118,6 +139,7 @@ internal fun SettingsScreen(
     state: SettingsState,
     onThemeSelected: (ThemeMode) -> Unit,
     onNotificationsToggle: (Boolean) -> Unit,
+    onAppLockToggle: (Boolean) -> Unit,
     onOpenNotificationSettings: () -> Unit,
     onProfileClick: () -> Unit,
     onUpgradeAccount: () -> Unit,
@@ -170,6 +192,9 @@ internal fun SettingsScreen(
                 onToggle = onNotificationsToggle,
                 onOpenSettings = onOpenNotificationSettings,
             )
+            if (state.appLock.availability != BiometricAvailability.UNSUPPORTED) {
+                AppLockCard(setting = state.appLock, onToggle = onAppLockToggle)
+            }
             VerticalSpacer(4.dp)
             SectionLabel(stringResource(Res.string.settings_section_about))
             AppVersionRow()
@@ -417,46 +442,96 @@ private fun NotificationsCard(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Surface(
-            color = MaterialTheme.colorScheme.surfaceContainerLowest,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            shape = RoundedCornerShape(12.dp),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    imageVector = vectorResource(Res.drawable.ic_notifications),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(20.dp),
-                )
-                HorizontalSpacer(12.dp)
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(Res.string.settings_notifications),
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.Medium,
-                    )
-                    Text(
-                        text = stringResource(Res.string.settings_notifications_caption),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                HorizontalSpacer(8.dp)
-                Switch(
-                    // Permission denied -> show off and disabled; the banner explains why.
-                    checked = enabled && !permissionBlocked,
-                    onCheckedChange = onToggle,
-                    enabled = !permissionBlocked,
-                )
-            }
-        }
+        SwitchCard(
+            iconRes = Res.drawable.ic_notifications,
+            title = stringResource(Res.string.settings_notifications),
+            caption = stringResource(Res.string.settings_notifications_caption),
+            // Permission denied -> show off and disabled; the banner explains why.
+            checked = enabled && !permissionBlocked,
+            onCheckedChange = onToggle,
+            enabled = !permissionBlocked,
+        )
         if (permissionBlocked) {
             NotificationPermissionBanner(onOpenSettings = onOpenSettings)
+        }
+    }
+}
+
+@Composable
+private fun AppLockCard(
+    setting: AppLockSetting,
+    onToggle: (Boolean) -> Unit,
+) {
+    val isAvailable = setting.availability == BiometricAvailability.AVAILABLE
+    SwitchCard(
+        iconRes = Res.drawable.ic_lock,
+        title = stringResource(Res.string.settings_app_lock),
+        caption =
+            if (isAvailable) {
+                stringResource(Res.string.settings_app_lock_caption)
+            } else {
+                stringResource(Res.string.settings_app_lock_not_enrolled)
+            },
+        // The lock does nothing without a screen lock, so it must not read as on.
+        checked = setting.isEnabled && isAvailable,
+        onCheckedChange = onToggle,
+        enabled = isAvailable,
+        error = stringResource(Res.string.settings_app_lock_failed).takeIf { setting.hasVerificationFailed },
+    )
+}
+
+@Composable
+private fun SwitchCard(
+    iconRes: DrawableResource,
+    title: String,
+    caption: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    enabled: Boolean,
+    error: String? = null,
+) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shape = RoundedCornerShape(12.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = vectorResource(iconRes),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp),
+            )
+            HorizontalSpacer(12.dp)
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Medium,
+                )
+                Text(
+                    text = caption,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if (error != null) {
+                    Text(
+                        text = error,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            }
+            HorizontalSpacer(8.dp)
+            Switch(
+                checked = checked,
+                onCheckedChange = onCheckedChange,
+                enabled = enabled,
+            )
         }
     }
 }
@@ -500,9 +575,11 @@ private fun SettingsScreenPreview() {
                         username = "Dennis Bauer",
                         email = "dennis@tabmates.de",
                         initials = "DE",
+                        appLock = AppLockSetting(isEnabled = true, availability = BiometricAvailability.AVAILABLE),
                     ),
                 onThemeSelected = {},
                 onNotificationsToggle = {},
+                onAppLockToggle = {},
                 onOpenNotificationSettings = {},
                 onProfileClick = {},
                 onUpgradeAccount = {},

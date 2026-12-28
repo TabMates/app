@@ -341,6 +341,12 @@
     <string name="settings_notifications_caption">Get notified about new expenses, members and settle-ups</string>
     <string name="settings_notifications_blocked">Notifications are turned off for TabMates in your system settings. Enable them to receive push notifications.</string>
     <string name="settings_open_settings">Open settings</string>
+    <string name="settings_app_lock">App lock</string>
+    <string name="settings_app_lock_caption">Ask for your fingerprint, face or device PIN when you open TabMates</string>
+    <string name="settings_app_lock_not_enrolled">Set up a screen lock on this device first</string>
+    <string name="settings_app_lock_prompt_title">Turn on app lock</string>
+    <string name="settings_app_lock_prompt_reason">Confirm it's you to turn on the app lock</string>
+    <string name="settings_app_lock_failed">Couldn't confirm it's you, so the app lock is still off</string>
     <string name="profile_sign_out">Sign out</string>
     <string name="profile_delete_account">Delete account</string>
 

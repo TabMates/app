@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -52,16 +51,6 @@ import tabmatesapp.features.tabgroup.presentation.generated.resources.profile_de
 import tabmatesapp.features.tabgroup.presentation.generated.resources.profile_password_subtitle
 import tabmatesapp.features.tabgroup.presentation.generated.resources.profile_section_account
 import tabmatesapp.features.tabgroup.presentation.generated.resources.profile_sign_out
-import tabmatesapp.features.tabgroup.presentation.generated.resources.profile_sign_out_dialog_confirm
-import tabmatesapp.features.tabgroup.presentation.generated.resources.profile_sign_out_dialog_create_account
-import tabmatesapp.features.tabgroup.presentation.generated.resources.profile_sign_out_dialog_dismiss
-import tabmatesapp.features.tabgroup.presentation.generated.resources.profile_sign_out_dialog_text_one
-import tabmatesapp.features.tabgroup.presentation.generated.resources.profile_sign_out_dialog_text_other
-import tabmatesapp.features.tabgroup.presentation.generated.resources.profile_sign_out_dialog_title
-import tabmatesapp.features.tabgroup.presentation.generated.resources.profile_sign_out_guest_dialog_text
-import tabmatesapp.features.tabgroup.presentation.generated.resources.profile_sign_out_guest_dialog_text_pending_writes
-import tabmatesapp.features.tabgroup.presentation.generated.resources.profile_sign_out_guest_dialog_text_pending_writes_other
-import tabmatesapp.features.tabgroup.presentation.generated.resources.profile_sign_out_guest_dialog_title
 import tabmatesapp.features.tabgroup.presentation.generated.resources.profile_upgrade_account_subtitle
 import tabmatesapp.features.tabgroup.presentation.generated.resources.profile_upgrade_account_title
 
@@ -201,83 +190,13 @@ internal fun ProfileScreen(
     }
 
     if (state.showSignOutDialog) {
-        AlertDialog(
-            onDismissRequest = onDismissSignOutDialog,
-            title = {
-                Text(
-                    text =
-                        if (state.isRegistered) {
-                            stringResource(Res.string.profile_sign_out_dialog_title)
-                        } else {
-                            stringResource(Res.string.profile_sign_out_guest_dialog_title)
-                        },
-                )
-            },
-            text = { Text(text = signOutDialogText(state)) },
-            confirmButton = {
-                // Guests are steered to the upgrade instead: signing out destroys the only way back
-                // into the account, so the safe action gets the emphasis position.
-                if (state.isRegistered) {
-                    TabMatesButton(
-                        text = stringResource(Res.string.profile_sign_out_dialog_confirm),
-                        onClick = onConfirmSignOut,
-                        style = TabMatesButtonStyle.Text,
-                    )
-                } else {
-                    TabMatesButton(
-                        text = stringResource(Res.string.profile_sign_out_dialog_create_account),
-                        onClick = onUpgradeAccount,
-                        style = TabMatesButtonStyle.Text,
-                    )
-                }
-            },
-            dismissButton = {
-                if (state.isRegistered) {
-                    TabMatesButton(
-                        text = stringResource(Res.string.profile_sign_out_dialog_dismiss),
-                        onClick = onDismissSignOutDialog,
-                        style = TabMatesButtonStyle.Text,
-                    )
-                } else {
-                    TabMatesButton(
-                        text = stringResource(Res.string.profile_sign_out_dialog_confirm),
-                        onClick = onConfirmSignOut,
-                        style = TabMatesButtonStyle.Text,
-                    )
-                }
-            },
+        SignOutDialog(
+            isRegistered = state.isRegistered,
+            pendingWriteCount = state.pendingWriteCount,
+            onConfirm = onConfirmSignOut,
+            onDismiss = onDismissSignOutDialog,
+            onUpgradeAccount = onUpgradeAccount,
         )
-    }
-}
-
-@Composable
-private fun signOutDialogText(state: ProfileState): String {
-    return when {
-        state.isRegistered && state.pendingWriteCount == 1 -> {
-            stringResource(Res.string.profile_sign_out_dialog_text_one)
-        }
-
-        state.isRegistered -> {
-            stringResource(Res.string.profile_sign_out_dialog_text_other, state.pendingWriteCount)
-        }
-
-        state.pendingWriteCount == 0 -> {
-            stringResource(Res.string.profile_sign_out_guest_dialog_text)
-        }
-
-        state.pendingWriteCount == 1 -> {
-            stringResource(
-                Res.string.profile_sign_out_guest_dialog_text_pending_writes,
-                state.pendingWriteCount,
-            )
-        }
-
-        else -> {
-            stringResource(
-                Res.string.profile_sign_out_guest_dialog_text_pending_writes_other,
-                state.pendingWriteCount,
-            )
-        }
     }
 }
 

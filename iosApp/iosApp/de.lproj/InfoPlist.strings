@@ -1,0 +1,2 @@
+/* Shown by iOS the first time the app lock asks for Face ID. */
+"NSFaceIDUsageDescription" = "TabMates verwendet Face ID, um die App zu entsperren, wenn du die App-Sperre aktivierst.";

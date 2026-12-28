@@ -13,18 +13,21 @@ class FakeAppPreferencesRepository(
     initialLanguage: AppLanguage = AppLanguage.SYSTEM,
     initialAndroidAppPromoSnoozedUntil: Instant? = null,
     initialLastCurrencySync: Instant? = null,
+    initialAppLockEnabled: Boolean = false,
 ) : AppPreferencesRepository {
     private val themeMode = MutableStateFlow(initialThemeMode)
     private val notificationsEnabled = MutableStateFlow(initialNotificationsEnabled)
     private val language = MutableStateFlow(initialLanguage)
     private val androidAppPromoSnoozedUntil = MutableStateFlow(initialAndroidAppPromoSnoozedUntil)
     private val lastCurrencySync = MutableStateFlow(initialLastCurrencySync)
+    private val appLockEnabled = MutableStateFlow(initialAppLockEnabled)
 
     val setThemeModeCalls: MutableList<ThemeMode> = mutableListOf()
     val setNotificationsEnabledCalls: MutableList<Boolean> = mutableListOf()
     val setAppLanguageCalls: MutableList<AppLanguage> = mutableListOf()
     val snoozeAndroidAppPromoCalls: MutableList<Instant> = mutableListOf()
     val setLastCurrencySyncCalls: MutableList<Instant?> = mutableListOf()
+    val setAppLockEnabledCalls: MutableList<Boolean> = mutableListOf()
 
     override fun themeMode(): Flow<ThemeMode> = themeMode
 
@@ -45,6 +48,13 @@ class FakeAppPreferencesRepository(
     override suspend fun setAppLanguage(language: AppLanguage) {
         setAppLanguageCalls += language
         this.language.value = language
+    }
+
+    override fun appLockEnabled(): Flow<Boolean> = appLockEnabled
+
+    override suspend fun setAppLockEnabled(enabled: Boolean) {
+        setAppLockEnabledCalls += enabled
+        appLockEnabled.value = enabled
     }
 
     override fun androidAppPromoSnoozedUntil(): Flow<Instant?> = androidAppPromoSnoozedUntil

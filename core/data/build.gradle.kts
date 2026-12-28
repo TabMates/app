@@ -44,6 +44,7 @@ kotlin {
 
         desktopMain {
             dependencies {
+                implementation(libs.ksafe.biometrics)
                 implementation(libs.ktor.client.okhttp)
             }
         }
@@ -56,6 +57,7 @@ kotlin {
 
         webMain {
             dependencies {
+                implementation(libs.ksafe.biometrics)
                 implementation(libs.ktor.client.js)
                 implementation(libs.kotlinx.browser)
             }

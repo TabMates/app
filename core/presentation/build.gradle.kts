@@ -28,6 +28,21 @@ kotlin {
 
         androidMain {
             dependencies {
+                implementation(libs.androidx.biometric.compose)
+            }
+        }
+
+        // Android and iOS use their system prompts directly. KSafe's Android artifact would need
+        // MainActivity to be a FragmentActivity, so keep it out of commonMain.
+        desktopMain {
+            dependencies {
+                implementation(libs.ksafe.biometrics)
+            }
+        }
+
+        webMain {
+            dependencies {
+                implementation(libs.ksafe.biometrics)
             }
         }
 
