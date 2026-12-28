@@ -39,6 +39,12 @@ class KSafeAppPreferencesRepository(
         prefs.put(KEY_APP_LANGUAGE, language.name, KSafeWriteMode.Plain)
     }
 
+    override fun appLockEnabled(): Flow<Boolean> = prefs.getFlow(KEY_APP_LOCK, false)
+
+    override suspend fun setAppLockEnabled(enabled: Boolean) {
+        prefs.put(KEY_APP_LOCK, enabled, KSafeWriteMode.Plain)
+    }
+
     // KSafe stores primitives, so the instant lives as epoch millis with 0 standing in for
     // "never dismissed" — a real snooze is always far in the future, never the epoch.
     override fun androidAppPromoSnoozedUntil(): Flow<Instant?> =
@@ -65,6 +71,7 @@ class KSafeAppPreferencesRepository(
         private const val KEY_THEME_MODE = "themeMode"
         private const val KEY_NOTIFICATIONS = "notificationsEnabled"
         private const val KEY_APP_LANGUAGE = "appLanguage"
+        private const val KEY_APP_LOCK = "appLockEnabled"
         private const val KEY_APP_PROMO_SNOOZED_UNTIL = "androidAppPromoSnoozedUntil"
         private const val NEVER_SNOOZED = 0L
 

@@ -340,6 +340,12 @@
     <string name="settings_notifications_caption">Werde über neue Ausgaben, Mitglieder und Ausgleichszahlungen benachrichtigt</string>
     <string name="settings_notifications_blocked">Benachrichtigungen sind für TabMates in deinen Systemeinstellungen deaktiviert. Aktiviere sie, um Push-Benachrichtigungen zu erhalten.</string>
     <string name="settings_open_settings">Einstellungen öffnen</string>
+    <string name="settings_app_lock">App-Sperre</string>
+    <string name="settings_app_lock_caption">Beim Öffnen von TabMates nach Fingerabdruck, Gesicht oder Geräte-PIN fragen</string>
+    <string name="settings_app_lock_not_enrolled">Richte zuerst eine Bildschirmsperre auf diesem Gerät ein</string>
+    <string name="settings_app_lock_prompt_title">App-Sperre aktivieren</string>
+    <string name="settings_app_lock_prompt_reason">Bestätige, dass du es bist, um die App-Sperre zu aktivieren</string>
+    <string name="settings_app_lock_failed">Das konnte nicht bestätigt werden, die App-Sperre bleibt aus</string>
     <string name="profile_sign_out">Abmelden</string>
     <string name="profile_delete_account">Konto löschen</string>
 

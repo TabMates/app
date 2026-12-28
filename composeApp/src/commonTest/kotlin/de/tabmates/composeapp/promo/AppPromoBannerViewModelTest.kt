@@ -7,6 +7,7 @@ import de.tabmates.core.domain.preferences.ThemeMode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -42,6 +43,10 @@ class AppPromoBannerViewModelTest {
         snoozedUntil: Instant? = null,
     ) : AppPreferencesRepository {
         val promoSnoozedUntil = MutableStateFlow(snoozedUntil)
+
+        override fun appLockEnabled(): Flow<Boolean> = flowOf(false)
+
+        override suspend fun setAppLockEnabled(enabled: Boolean) = Unit
 
         override fun androidAppPromoSnoozedUntil(): Flow<Instant?> = promoSnoozedUntil
 

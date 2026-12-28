@@ -382,7 +382,7 @@ class ProfileViewModelTest {
         ProfileViewModel(
             sessionStorage = sessionStorage,
             authService = authService,
-            pushNotificationController = pushNotificationController,
+            accountSignOut = AccountSignOut(sessionStorage, authService, pushNotificationController),
             pendingWrites = pendingWrites,
         )
 }

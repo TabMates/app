@@ -27,6 +27,10 @@ class DefaultLocaleProviderTest {
 
         override suspend fun setAppLanguage(language: AppLanguage) = Unit
 
+        override fun appLockEnabled(): Flow<Boolean> = flowOf(false)
+
+        override suspend fun setAppLockEnabled(enabled: Boolean) = Unit
+
         override fun androidAppPromoSnoozedUntil(): Flow<Instant?> = flowOf(null)
 
         override suspend fun snoozeAndroidAppPromo(until: Instant) = Unit

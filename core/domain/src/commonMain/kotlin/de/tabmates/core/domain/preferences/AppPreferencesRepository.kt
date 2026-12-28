@@ -17,6 +17,11 @@ interface AppPreferencesRepository {
 
     suspend fun setAppLanguage(language: AppLanguage)
 
+    /** Whether opening the app requires the device owner's biometric or PIN. */
+    fun appLockEnabled(): Flow<Boolean>
+
+    suspend fun setAppLockEnabled(enabled: Boolean)
+
     /**
      * When the "get the Android app" promo may reappear, or `null` if it was never dismissed.
      * Only the web client reads this; every other platform is already the app.

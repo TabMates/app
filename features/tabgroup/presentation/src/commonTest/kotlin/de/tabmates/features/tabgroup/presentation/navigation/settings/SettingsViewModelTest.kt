@@ -4,9 +4,13 @@ import de.tabmates.core.domain.auth.AuthInfo
 import de.tabmates.core.domain.auth.SessionStorage
 import de.tabmates.core.domain.auth.UserType
 import de.tabmates.core.domain.auth.UserWithPendingEmail
+import de.tabmates.core.domain.biometric.BiometricAvailability
+import de.tabmates.core.domain.biometric.BiometricDevice
+import de.tabmates.core.domain.biometric.BiometricResult
 import de.tabmates.core.domain.preferences.AppPreferencesRepository
 import de.tabmates.core.domain.preferences.ThemeMode
 import de.tabmates.core.domain.util.Result
+import de.tabmates.core.testing.biometric.FakeBiometricDevice
 import de.tabmates.features.authentication.testing.FakeAuthService
 import de.tabmates.features.notifications.domain.NotificationPermissionController
 import de.tabmates.features.notifications.domain.NotificationPermissionStatus
@@ -107,6 +111,62 @@ class SettingsViewModelTest {
         }
 
     @Test
+    fun appLockTurnsOnOnlyAfterASuccessfulPrompt() =
+        runTest(testDispatcher) {
+            val preferences = FakeAppPreferencesRepository()
+            val viewModel = createViewModel(appPreferencesRepository = preferences)
+            subscribeToState(viewModel)
+
+            viewModel.onAppLockVerified(BiometricResult.CANCELLED)
+            advanceUntilIdle()
+            assertFalse(viewModel.state.value.appLock.isEnabled)
+            assertFalse(viewModel.state.value.appLock.hasVerificationFailed)
+
+            viewModel.onAppLockVerified(BiometricResult.FAILED)
+            advanceUntilIdle()
+            assertFalse(viewModel.state.value.appLock.isEnabled)
+            assertTrue(viewModel.state.value.appLock.hasVerificationFailed)
+
+            viewModel.onAppLockVerified(BiometricResult.SUCCESS)
+            advanceUntilIdle()
+            assertTrue(viewModel.state.value.appLock.isEnabled)
+            assertFalse(viewModel.state.value.appLock.hasVerificationFailed)
+            assertEquals(listOf(true), preferences.setAppLockEnabledCalls)
+        }
+
+    @Test
+    fun turningTheAppLockOffForgetsTheDeviceRegistration() =
+        runTest(testDispatcher) {
+            val preferences = FakeAppPreferencesRepository(initialAppLockEnabled = true)
+            val biometricDevice = FakeBiometricDevice()
+            val viewModel =
+                createViewModel(appPreferencesRepository = preferences, biometricDevice = biometricDevice)
+            subscribeToState(viewModel)
+
+            viewModel.onAppLockDisabled()
+            advanceUntilIdle()
+
+            assertFalse(viewModel.state.value.appLock.isEnabled)
+            assertEquals(1, biometricDevice.forgetCalls)
+        }
+
+    @Test
+    fun biometricAvailabilityIsReadAgainOnRefresh() =
+        runTest(testDispatcher) {
+            val biometricDevice = FakeBiometricDevice(BiometricAvailability.NOT_ENROLLED)
+            val viewModel = createViewModel(biometricDevice = biometricDevice)
+            subscribeToState(viewModel)
+            assertEquals(BiometricAvailability.NOT_ENROLLED, viewModel.state.value.appLock.availability)
+
+            // The user went to the system settings, set up a screen lock and came back.
+            biometricDevice.availability = BiometricAvailability.AVAILABLE
+            viewModel.refreshBiometricAvailability()
+            advanceUntilIdle()
+
+            assertEquals(BiometricAvailability.AVAILABLE, viewModel.state.value.appLock.availability)
+        }
+
+    @Test
     fun pendingMigrationEmailFlowsIntoState() =
         runTest(testDispatcher) {
             val userWithPendingEmail =
@@ -167,11 +227,13 @@ class SettingsViewModelTest {
         authService: FakeAuthService = FakeAuthService(),
         notificationPermissionController: NotificationPermissionController =
             FakeNotificationPermissionController(),
+        biometricDevice: BiometricDevice = FakeBiometricDevice(),
     ): SettingsViewModel =
         SettingsViewModel(
             appPreferencesRepository = appPreferencesRepository,
             authService = authService,
             notificationPermissionController = notificationPermissionController,
+            biometricDevice = biometricDevice,
             sessionStorage = sessionStorage,
         )
 }

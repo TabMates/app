@@ -10,6 +10,8 @@
 	<true/>
 	<key>FIREBASE_ANALYTICS_COLLECTION_ENABLED</key>
 	<false/>
+	<key>NSFaceIDUsageDescription</key>
+	<string>TabMates uses Face ID to unlock the app when you turn on the app lock.</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>

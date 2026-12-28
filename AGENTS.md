@@ -73,6 +73,8 @@ Not all features have all layers (`:features:appupdate` = domain + data only). S
 - **Routes:** `@Serializable` data classes/objects in feature's `presentation` module (e.g., `data object Home : NavKey`).
 - **Graphs:** Features define `EntryProviderScope<NavKey>.featureGraph` extension.
 - **Wiring:** All feature graphs aggregated in `composeApp/App.kt` via `NavDisplay`.
+- **App lock:** `AppLockGate` (`composeApp/lock`) wraps the whole shell and removes it from the composition while locked. Anything that must keep running behind the lock belongs above the gate in `App.kt`; signed-in entries must use the `ViewModelStoreProvider` the gate hands out, or their input is lost on every lock.
+- **Biometric prompt:** `BiometricDevice` (`core/domain`) says whether one can be shown, `rememberBiometricLauncher` (`core/presentation`) shows it. AndroidX `biometric-compose` on Android, `LocalAuthentication` on iOS, `ksafe-biometrics` on desktop and web. Always check availability first: KSafe reports success when there is nothing to ask with.
 - **Top-level Tabs:** Implement `TopLevelTab` and `LoggedIn` interfaces for consistent bottom bar behavior.
 
 ---
