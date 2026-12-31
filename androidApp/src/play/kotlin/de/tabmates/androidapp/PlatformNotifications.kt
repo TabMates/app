@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.core.content.edit
 
 /**
  * Play-flavor notification setup: Firebase Cloud Messaging delivers pushes, so the app needs the
@@ -39,13 +40,29 @@ internal fun Application.installNotificationChannels() {
 }
 
 /** Which notification-permission prompt to surface, if any. */
-private enum class NotificationPermissionPrompt {
+internal enum class NotificationPermissionPrompt {
     /** User denied but can be asked again — explain why, then re-request. */
     RATIONALE,
 
     /** Permanently denied ("don't ask again") — direct the user to app settings. */
     SETTINGS,
 }
+
+/**
+ * Picks the follow-up after the system dialog returned without a grant. Android reports a swiped
+ * away dialog exactly like a permanent denial: not granted and [canExplain] false. Only the latter
+ * is preceded by a first denial, so without [deniedBefore] nothing is shown and the next start asks
+ * again.
+ */
+internal fun promptAfterRefusal(
+    canExplain: Boolean,
+    deniedBefore: Boolean,
+): NotificationPermissionPrompt? =
+    when {
+        canExplain -> NotificationPermissionPrompt.RATIONALE
+        deniedBefore -> NotificationPermissionPrompt.SETTINGS
+        else -> null
+    }
 
 /**
  * Asks for `POST_NOTIFICATIONS` on first composition and surfaces the follow-up prompt when the
@@ -61,16 +78,9 @@ internal fun NotificationPermissionGate() {
 
     val launcher =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            prompt =
-                when {
-                    granted -> null
-
-                    // Still askable -> show rationale and let the user retry.
-                    activity.shouldExplainNotifications() -> NotificationPermissionPrompt.RATIONALE
-
-                    // Permanently denied -> only the system settings screen can re-enable it.
-                    else -> NotificationPermissionPrompt.SETTINGS
-                }
+            val canExplain = activity.shouldExplainNotifications()
+            prompt = if (granted) null else promptAfterRefusal(canExplain, context.wasNotificationDenied())
+            context.setNotificationDenied(!granted && (canExplain || context.wasNotificationDenied()))
         }
 
     LaunchedEffect(Unit) {
@@ -78,6 +88,7 @@ internal fun NotificationPermissionGate() {
 
         // If the system flags a prior denial, explain before re-asking; otherwise ask directly.
         if (activity.shouldExplainNotifications()) {
+            context.setNotificationDenied(true)
             prompt = NotificationPermissionPrompt.RATIONALE
         } else {
             launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -112,6 +123,17 @@ private fun Context.hasNotificationPermission(): Boolean =
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 private fun android.app.Activity.shouldExplainNotifications(): Boolean =
     ActivityCompat.shouldShowRequestPermissionRationale(this, Manifest.permission.POST_NOTIFICATIONS)
+
+private fun Context.permissionPreferences() = getSharedPreferences("notification_permission", Context.MODE_PRIVATE)
+
+/** Whether the user has explicitly denied before; persisted, as a permanent denial outlives the process. */
+private fun Context.wasNotificationDenied(): Boolean = permissionPreferences().getBoolean(KEY_DENIED, false)
+
+private fun Context.setNotificationDenied(denied: Boolean) {
+    permissionPreferences().edit { putBoolean(KEY_DENIED, denied) }
+}
+
+private const val KEY_DENIED = "denied"
 
 private fun Context.openNotificationSettings() {
     startActivity(
