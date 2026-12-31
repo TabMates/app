@@ -7,9 +7,8 @@ import com.mmk.kmpnotifier.push.PushListener
 import com.mmk.kmpnotifier.push.firebase.FirebasePush
 import com.mmk.kmpnotifier.push.firebase.addPushListener
 import com.mmk.kmpnotifier.push.firebase.firebasePushNotifier
+import com.mmk.kmpnotifier.push.firebase.removePushListener
 import de.tabmates.core.domain.logging.TabMatesLogger
-import de.tabmates.core.domain.util.onFailure
-import de.tabmates.core.domain.util.onSuccess
 import de.tabmates.features.notifications.domain.DevicePlatform
 import de.tabmates.features.notifications.domain.NotificationDeepLinkBus
 import de.tabmates.features.notifications.domain.NotificationService
@@ -25,14 +24,16 @@ import kotlinx.coroutines.launch
  * shared `mobileMain` source set.
  */
 class MobilePushNotificationController(
-    private val notificationService: NotificationService,
+    notificationService: NotificationService,
     private val appScope: CoroutineScope,
     private val logger: TabMatesLogger,
     private val config: NotificationPlatformConfiguration,
-    private val platform: DevicePlatform,
-    private val tokenStore: PushTokenStore,
+    platform: DevicePlatform,
+    tokenStore: PushTokenStore,
     private val deepLinkBus: NotificationDeepLinkBus,
 ) : PushNotificationController {
+    private val registrar = PushTokenRegistrar(notificationService, tokenStore, platform, logger)
+
     private val clickListener =
         object : KMPNotifier.Listener {
             override fun onNotificationClicked(data: PayloadData) {
@@ -48,51 +49,31 @@ class MobilePushNotificationController(
         object : PushListener {
             override fun onNewToken(token: String) {
                 logger.debug(TAG, "New push token received")
-                registerToken(token)
+                appScope.launch { registrar.register(token) }
             }
         }
 
     override fun start() {
+        registrar.activate()
         KMPNotifier.initialize(config, FirebasePush)
         KMPNotifier.addListener(clickListener)
         KMPNotifier.addPushListener(pushListener)
 
         appScope.launch {
             val token = KMPNotifier.firebasePushNotifier.getToken() ?: return@launch
-            registerAndCache(token, force = false)
+            registrar.register(token)
         }
     }
 
     override suspend fun refreshRegistration() {
         val token = KMPNotifier.firebasePushNotifier.getToken() ?: return
         // Force: locale may have changed even though the token is the same.
-        registerAndCache(token, force = true)
+        registrar.register(token, force = true)
     }
 
     override suspend fun stop() {
-        val token = KMPNotifier.firebasePushNotifier.getToken()
-        if (token != null) {
-            notificationService
-                .unregisterDevice(token)
-                .onFailure { logger.warning(TAG, "Device unregistration failed: $it") }
-        }
-        // Clear regardless so the next login always re-registers.
-        tokenStore.setLastRegistered(null)
-    }
-
-    private fun registerToken(token: String) {
-        appScope.launch { registerAndCache(token, force = false) }
-    }
-
-    private suspend fun registerAndCache(
-        token: String,
-        force: Boolean,
-    ) {
-        if (!force && token == tokenStore.lastRegistered()) return
-        notificationService
-            .registerDevice(token, platform)
-            .onSuccess { tokenStore.setLastRegistered(token) }
-            .onFailure { logger.warning(TAG, "Device registration failed: $it") }
+        KMPNotifier.removePushListener(pushListener)
+        registrar.deactivate { KMPNotifier.firebasePushNotifier.getToken() }
     }
 
     private companion object {
