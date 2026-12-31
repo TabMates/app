@@ -76,12 +76,10 @@ android {
 
     buildTypes {
         release {
-            // The FOSS release is deliberately left unsigned — F-Droid builds are signed with a
-            // separate key, out of band from this pipeline. The explicit null matters: without it
-            // the `else` branch would quietly sign the FOSS release with the *debug* key, whose
-            // keystore ships with the Android SDK and is identical for every developer on earth.
-            // That artifact would still be called `-release`, F-Droid would reject it, and anyone
-            // who sideloaded it would be trusting a publicly known signing key.
+            // The FOSS release is deliberately left unsigned: release CI signs it with the GitHub key
+            // afterwards. The explicit null matters: without it the `else` branch would quietly sign
+            // it with the *debug* key, whose keystore is publicly known, on an artifact still called
+            // `-release`.
             signingConfig =
                 when {
                     fossDistribution -> null
@@ -89,6 +87,12 @@ android {
                     else -> signingConfigs.getByName("debug")
                 }
         }
+    }
+
+    // AGP adds a dependency list to the APK signing block that only Google can decrypt. Useful for
+    // the Play bundle, but F-Droid and IzzyOnDroid flag it in APKs.
+    dependenciesInfo {
+        includeInApk = false
     }
 
     lint {
