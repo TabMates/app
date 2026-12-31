@@ -1,0 +1,17 @@
+TabMates merkt sich, wer in einer Gruppe was bezahlt hat, und zeigt, wer wem etwas schuldet.
+
+Funktionen
+
+* Gruppen: Gruppen anlegen und Mitglieder per Link einladen
+* Ausgaben: flexibel aufteilen, auch mit mehreren Währungen pro Ausgabe
+* Offline nutzbar: Ausgaben ohne Verbindung erfassen und ansehen, Änderungen werden später synchronisiert
+* Abrechnen: Salden sehen und was zum Ausgleich nötig ist
+* Aktivitäten: die letzten Änderungen in deinen Gruppen verfolgen
+* Gastkonten: ohne Registrierung starten und später umwandeln
+* Helles und dunkles Design, Deutsch und Englisch
+
+TabMates braucht ein Konto auf einem Server. Standardmäßig nutzt die App den Server des TabMates-Projekts. Auch der Server ist Open Source, und die App kann sich mit einem selbst gehosteten verbinden.
+
+Diese Version enthält keine Google-Bibliotheken. Sie kann deshalb keine Push-Benachrichtigungen empfangen. Änderungen in deinen Gruppen siehst du, wenn du die App öffnest.
+
+TabMates gibt es auch im Browser: https://app.tabmates.de

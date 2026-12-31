@@ -1,0 +1,17 @@
+TabMates keeps track of who paid for what in a group and shows who owes whom.
+
+Features
+
+* Groups: create groups and invite members with a link
+* Expenses: split them flexibly, with multiple currencies per expense
+* Offline first: add and view expenses without a connection, changes sync once you are back online
+* Settle up: see balances and what is needed to even them out
+* Activity feed: follow recent changes across your groups
+* Guest accounts: start without registering and upgrade later
+* Light and dark theme, English and German
+
+TabMates needs an account on a server. The app uses the server of the TabMates project by default. The server is open source as well, and the app can connect to one you host yourself.
+
+This version contains no Google libraries. It therefore cannot receive push notifications. You see changes in your groups when you open the app.
+
+TabMates is also available in the browser at https://app.tabmates.de
