@@ -31,7 +31,8 @@ private const val PLAY_SERVICES_PACKAGE = "com.google.android.gms"
  * Android update handler. When the app is installed from the Play Store on a device with Play
  * Services, it runs the native in-app update flow (immediate for [AppUpdateStatus.Forced], flexible
  * for [AppUpdateStatus.Optional]). Otherwise — sideloaded, or no Play Services — it falls back to the
- * shared store-redirect dialog ([DefaultUpdateHandler]), same as iOS/desktop.
+ * shared store-redirect dialog ([DefaultUpdateHandler]), same as iOS/desktop. Sideloaded installs are
+ * sent to [GITHUB_RELEASES_URL], since the Play listing's signature does not match theirs.
  */
 @Composable
 actual fun AppUpdateHandler(
@@ -43,11 +44,15 @@ actual fun AppUpdateHandler(
     val context = LocalContext.current
     val activity = LocalActivity.current
 
-    val playEligible =
-        remember { activity != null && context.isInstalledFromPlayStore() && context.hasPlayServices() }
+    val fromPlayStore = remember { context.isInstalledFromPlayStore() }
+    val playEligible = remember { activity != null && fromPlayStore && context.hasPlayServices() }
 
     if (!playEligible || activity == null) {
-        DefaultUpdateHandler(status = status, onDismiss = onDismiss)
+        DefaultUpdateHandler(
+            status = status,
+            onDismiss = onDismiss,
+            updateUrlOverride = GITHUB_RELEASES_URL.takeUnless { fromPlayStore },
+        )
         return
     }
 

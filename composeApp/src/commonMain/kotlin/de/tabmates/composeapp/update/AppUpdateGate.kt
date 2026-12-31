@@ -74,11 +74,18 @@ expect fun AppUpdateHandler(
 )
 
 /**
+ * Where Android builds that did not come from the Play Store get their updates. The APKs there are
+ * signed with a different key than the Play listing, so sending those users to Play would offer an
+ * update Android refuses to install.
+ */
+internal const val GITHUB_RELEASES_URL = "https://github.com/TabMates/app/releases/latest"
+
+/**
  * Store-redirect fallback used by every non-Play platform (and by Android when Play is unavailable).
  *
  * [updateUrlOverride] replaces the URL the backend supplied. The server answers per *platform*,
  * not per distribution, so `platform=android` always names the Play listing — which is the wrong
- * destination for a build that was not installed from Play. Only the FOSS Android handler sets it.
+ * destination for a build that was not installed from Play. Only the Android handlers set it.
  */
 @Composable
 internal fun DefaultUpdateHandler(
