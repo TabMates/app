@@ -15,6 +15,9 @@ enum class NotificationPermissionStatus {
 
     /** Platform has no notification-permission concept (treated as allowed). */
     UNSUPPORTED,
+
+    /** This build cannot deliver notifications at all, so there is nothing to allow or toggle. */
+    UNAVAILABLE,
 }
 
 /**

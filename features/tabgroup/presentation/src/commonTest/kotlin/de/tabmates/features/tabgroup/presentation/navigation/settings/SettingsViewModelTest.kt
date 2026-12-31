@@ -107,6 +107,38 @@ class SettingsViewModelTest {
         }
 
     @Test
+    fun buildWithoutNotificationsHidesTheToggle() =
+        runTest(testDispatcher) {
+            val viewModel =
+                createViewModel(
+                    notificationPermissionController =
+                        FakeNotificationPermissionController(
+                            initialStatus = NotificationPermissionStatus.UNAVAILABLE,
+                        ),
+                )
+            subscribeToState(viewModel)
+
+            assertFalse(viewModel.state.value.notificationsAvailable)
+            assertFalse(viewModel.state.value.notificationsPermissionBlocked)
+        }
+
+    @Test
+    fun platformWithoutPermissionConceptKeepsTheToggle() =
+        runTest(testDispatcher) {
+            // iOS, desktop and web report UNSUPPORTED but do deliver notifications.
+            val viewModel =
+                createViewModel(
+                    notificationPermissionController =
+                        FakeNotificationPermissionController(
+                            initialStatus = NotificationPermissionStatus.UNSUPPORTED,
+                        ),
+                )
+            subscribeToState(viewModel)
+
+            assertTrue(viewModel.state.value.notificationsAvailable)
+        }
+
+    @Test
     fun pendingMigrationEmailFlowsIntoState() =
         runTest(testDispatcher) {
             val userWithPendingEmail =
