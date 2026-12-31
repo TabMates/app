@@ -90,11 +90,13 @@ jobs:
       # invocation: the distribution is a property read at configuration time, not a flavor the
       # KMP modules could switch per task. checkFossClasspath is the guard that no proprietary
       # dependency crept back in. Kept out of build_log.txt so it does not skew the warning
-      # baseline above.
+      # baseline above. Builds the release type because that is what ships: it is the only one
+      # that runs R8.
       - name: Build FOSS variant (F-Droid)
         run: |
           ./gradlew \
-            :androidApp:assembleFossDebug \
+            :androidApp:assembleFossRelease \
+            :androidApp:testFossDebugUnitTest \
             :androidApp:checkFossClasspath \
             -Ptabmates.distribution=foss \
             --no-daemon --stacktrace
