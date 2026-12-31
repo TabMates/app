@@ -17,8 +17,8 @@ Android + iOS:
 F-Droid refuses proprietary dependencies, so `-Ptabmates.distribution=foss` drops
 `kmpnotifier-push-firebase` (and with it firebase-messaging and play-services) from
 `androidMain`, swapping `src/androidPlayMain` for `src/androidFossMain`. That build binds
-`NoOpPushNotificationController` and `UnsupportedNotificationPermissionController` — both already
-in `commonMain` — so nothing else in the feature changes.
+`NoOpPushNotificationController` and an `UnsupportedNotificationPermissionController` that reports
+`UNAVAILABLE`, which hides the notification toggle in the settings.
 
 `POST_NOTIFICATIONS` is not declared in `androidApp/src/main/AndroidManifest.xml` on purpose: the
 `firebase-messaging` and `kmpnotifier-core` AAR manifests each declare it, so it merges into the

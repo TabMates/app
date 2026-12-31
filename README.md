@@ -45,9 +45,18 @@ TabMates is a Kotlin Multiplatform (KMP) + Compose Multiplatform (CMP) app for t
 - **Settle up** — see balances and who owes whom.
 - **Activity feed** — recent changes across your groups.
 - **Accounts** — register, log in, continue as guest, email verification and password reset.
-- **Push notifications** — group activity via Firebase Cloud Messaging (Android/iOS), a WebSocket-driven channel on Desktop, and the Firebase JS SDK on Web. See [`features/notifications/README.md`](features/notifications/README.md).
+- **Push notifications** — group activity via Firebase Cloud Messaging (Android/iOS; not in the FOSS Android build), a WebSocket-driven channel on Desktop, and the Firebase JS SDK on Web. See [`features/notifications/README.md`](features/notifications/README.md).
 - **App updates** — update check against the backend with optional and forced update prompts.
 - **Settings** — theme (light/dark/system), in-app language, notification toggle with permission handling, and an open-source licenses screen.
+
+## Android downloads
+
+Each [GitHub release](https://github.com/TabMates/app/releases/latest) has two APKs:
+
+- `tabmates-play-<version>.apk` — with push notifications, delivered through Google Play services
+- `tabmates-foss-<version>.apk` — without any Google libraries, no push notifications
+
+You can switch between the two. Neither can update an installation from the Play Store, or the other way round, because the signatures differ.
 
 ## Platforms
 
@@ -111,7 +120,7 @@ Push notifications additionally need Firebase config — see [`features/notifica
 # Android — install on a device/emulator (or just run :androidApp from the IDE)
 ./gradlew :androidApp:installPlayDebug
 
-# Android, F-Droid variant — no Firebase, no Play Core, no push notifications
+# Android, FOSS variant — no Firebase, no Play Core, no push notifications
 ./gradlew :androidApp:installFossDebug -Ptabmates.distribution=foss
 
 # Desktop (JVM), hot-reload enabled
