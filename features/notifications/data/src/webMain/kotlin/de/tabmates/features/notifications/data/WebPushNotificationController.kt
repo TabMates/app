@@ -3,8 +3,6 @@
 package de.tabmates.features.notifications.data
 
 import de.tabmates.core.domain.logging.TabMatesLogger
-import de.tabmates.core.domain.util.onFailure
-import de.tabmates.core.domain.util.onSuccess
 import de.tabmates.features.notifications.domain.DevicePlatform
 import de.tabmates.features.notifications.domain.NotificationService
 import de.tabmates.features.notifications.domain.PushNotificationController
@@ -20,17 +18,20 @@ import kotlin.js.Promise
  * `firebase-messaging-sw.js` service worker.
  */
 class WebPushNotificationController(
-    private val notificationService: NotificationService,
+    notificationService: NotificationService,
     private val appScope: CoroutineScope,
     private val logger: TabMatesLogger,
-    private val tokenStore: PushTokenStore,
+    tokenStore: PushTokenStore,
 ) : PushNotificationController {
+    private val registrar = PushTokenRegistrar(notificationService, tokenStore, DevicePlatform.WEB, logger)
+
     override fun start() {
+        registrar.activate()
         fcmInit()
         appScope.launch {
             runCatching {
                 val token = requestToken() ?: return@launch
-                registerAndCache(token, force = false)
+                registrar.register(token)
             }.onFailure { logger.error(TAG, "Web FCM init failed", it) }
         }
     }
@@ -38,29 +39,11 @@ class WebPushNotificationController(
     override suspend fun refreshRegistration() {
         val token = runCatching { requestToken() }.getOrNull() ?: return
         // Force: locale may have changed even though the token is the same.
-        registerAndCache(token, force = true)
+        registrar.register(token, force = true)
     }
 
     override suspend fun stop() {
-        val token = runCatching { requestToken() }.getOrNull()
-        if (token != null) {
-            notificationService
-                .unregisterDevice(token)
-                .onFailure { logger.warning(TAG, "Device unregistration failed: $it") }
-        }
-        // Clear regardless so the next login always re-registers.
-        tokenStore.setLastRegistered(null)
-    }
-
-    private suspend fun registerAndCache(
-        token: String,
-        force: Boolean,
-    ) {
-        if (!force && token == tokenStore.lastRegistered()) return
-        notificationService
-            .registerDevice(token, DevicePlatform.WEB)
-            .onSuccess { tokenStore.setLastRegistered(token) }
-            .onFailure { logger.warning(TAG, "Device registration failed: $it") }
+        registrar.deactivate { runCatching { requestToken() }.getOrNull() }
     }
 
     // No VAPID key configured (unset FCM_VAPID_KEY) means push can't be subscribed to yet;

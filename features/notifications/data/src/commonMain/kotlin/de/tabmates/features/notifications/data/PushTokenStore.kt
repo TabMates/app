@@ -1,21 +1,13 @@
 package de.tabmates.features.notifications.data
 
-import de.tabmates.core.data.security.SecureStore
-import org.koin.core.annotation.Single
+interface PushTokenStore {
+    /** The device token last registered with the backend, to skip redundant registrations. */
+    fun lastRegistered(): String?
 
-/**
- * Caches the last device token registered with the backend, **encrypted** via [SecureStore]
- * (the shared vault), so the app can skip redundant re-registrations on launch.
- */
-@Single
-class PushTokenStore(
-    secureStore: SecureStore,
-) {
-    private var token: String? by secureStore(null, key = "pushToken")
+    fun setLastRegistered(value: String?)
 
-    fun lastRegistered(): String? = token
+    /** Tokens the backend may still hold although they should be gone, to retry removing them. */
+    fun pendingRemovals(): Set<String>
 
-    fun setLastRegistered(value: String?) {
-        token = value
-    }
+    fun setPendingRemovals(value: Set<String>)
 }

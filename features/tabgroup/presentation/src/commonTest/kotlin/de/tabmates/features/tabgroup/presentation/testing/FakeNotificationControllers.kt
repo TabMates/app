@@ -40,7 +40,7 @@ class FakePushNotificationController : PushNotificationController {
         private set
 
     /** Records the order of side effects relative to other collaborators. */
-    var onStop: (() -> Unit)? = null
+    var onStop: (suspend () -> Unit)? = null
 
     override fun start() {
         startCalls++

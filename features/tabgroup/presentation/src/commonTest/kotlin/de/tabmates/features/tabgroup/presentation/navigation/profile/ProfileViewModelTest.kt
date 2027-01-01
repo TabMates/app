@@ -1,5 +1,6 @@
 package de.tabmates.features.tabgroup.presentation.navigation.profile
 
+import androidx.lifecycle.viewModelScope
 import app.cash.turbine.test
 import de.tabmates.core.domain.auth.AuthInfo
 import de.tabmates.core.domain.auth.SessionStorage
@@ -13,8 +14,10 @@ import de.tabmates.features.notifications.domain.PushNotificationController
 import de.tabmates.features.tabgroup.presentation.testing.FakePendingWrites
 import de.tabmates.features.tabgroup.presentation.testing.FakePushNotificationController
 import de.tabmates.features.tabgroup.presentation.testing.FakeSessionStorage
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -327,6 +330,33 @@ class ProfileViewModelTest {
             }
 
             assertEquals(true, sessionDuringStop)
+        }
+
+    @Test
+    fun leavingTheScreenDoesNotInterruptARunningSignOut() =
+        runTest(testDispatcher) {
+            val authService = FakeAuthService()
+            val sessionStorage = FakeSessionStorage()
+            val pushNotificationController = FakePushNotificationController()
+            val stopGate = CompletableDeferred<Unit>()
+            pushNotificationController.onStop = { stopGate.await() }
+            val viewModel =
+                createViewModel(
+                    authService = authService,
+                    sessionStorage = sessionStorage,
+                    pushNotificationController = pushNotificationController,
+                )
+            subscribeToState(viewModel)
+            viewModel.onConfirmSignOut()
+            advanceUntilIdle()
+            assertNotNull(sessionStorage.get())
+
+            viewModel.viewModelScope.cancel()
+            stopGate.complete(Unit)
+            advanceUntilIdle()
+
+            assertEquals(listOf("refresh"), authService.logoutCalls)
+            assertNull(sessionStorage.get())
         }
 
     @Test
