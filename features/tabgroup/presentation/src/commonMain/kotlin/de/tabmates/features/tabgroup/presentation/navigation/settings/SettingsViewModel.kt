@@ -49,6 +49,7 @@ class SettingsViewModel(
                 isRegistered = user?.userType == UserType.REGISTERED,
                 pendingMigrationEmail = migrationEmail,
                 themeMode = themeMode,
+                notificationsAvailable = permissionStatus != NotificationPermissionStatus.UNAVAILABLE,
                 notificationsEnabled = notificationsEnabled,
                 notificationsPermissionBlocked = permissionStatus == NotificationPermissionStatus.DENIED,
             )

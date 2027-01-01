@@ -15,6 +15,8 @@ data class SettingsState(
     // confirmation link is still unredeemed.
     val pendingMigrationEmail: String? = null,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    // False for builds without any notifications (FOSS Android) -> hide the toggle.
+    val notificationsAvailable: Boolean = true,
     val notificationsEnabled: Boolean = true,
     // OS notification permission is denied -> disable the toggle and show a banner.
     val notificationsPermissionBlocked: Boolean = false,

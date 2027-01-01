@@ -115,8 +115,9 @@ jobs:
           fileDir: 'androidApp/'
           encodedString: ${{ secrets.GOOGLE_SERVICES_JSON }}
 
-      - name: Build AppBundle
-        run: ./gradlew :androidApp:bundlePlayRelease --no-daemon --no-configuration-cache --no-build-cache -x test
+      # The APK is for the GitHub release; the attach-apks job re-signs it with the GitHub key.
+      - name: Build AppBundle and APK
+        run: ./gradlew :androidApp:bundlePlayRelease :androidApp:assemblePlayRelease --no-daemon --no-configuration-cache --no-build-cache -x test
         env:
           ORG_GRADLE_PROJECT_APP_VERSION: ${{ inputs.app_version }}
           CLIENT_BUILD_TOKEN: ${{ steps.build_token.outputs.token }}
@@ -130,17 +131,21 @@ jobs:
           name: appbundle
           path: androidApp/build/outputs/bundle/playRelease/androidApp-play-release.aab
 
-  # F-Droid build: same source and same version as the Play release, but with every proprietary
+      - name: Upload Play APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: play-apk
+          path: androidApp/build/outputs/apk/play/release/androidApp-play-release.apk
+
+  # FOSS build: same source and same version as the Play release, but with every proprietary
   # dependency gated out (`-Ptabmates.distribution=foss`). No push notifications, no Play Core
   # in-app updates, and no google-services.json step: the FOSS build applies no Google Services
   # plugin and would have nothing to do with the file.
   #
-  # Unsigned on purpose — the F-Droid distribution uses its own key, applied outside this
-  # pipeline. The APK lands as the `foss-apk` workflow artifact, to be signed before publishing.
-  #
-  # It is an APK, not an AAB: F-Droid and IzzyOnDroid distribute APKs.
+  # Leaves Gradle unsigned; the attach-apks job signs it. IzzyOnDroid distributes that signed APK
+  # from the GitHub release. The main F-Droid repository would build from source instead.
   build-foss-apk:
-    name: Build Unsigned FOSS APK
+    name: Build FOSS APK
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -183,20 +188,8 @@ jobs:
           echo "::add-mask::$TOKEN"
           echo "token=$TOKEN" >> "$GITHUB_OUTPUT"
 
-      # Signing is intentionally left out: the F-Droid build is signed with its own key,
-      # separately from this pipeline. `androidApp/build.gradle.kts` sets signingConfig = null for
-      # the FOSS flavor, so the output is a genuinely unsigned APK — not one quietly signed with
-      # the SDK's public debug key. Uncomment this step and the SIGNING_* env below (pointing at
-      # FOSS-specific secrets, not the Play upload keystore) to sign in CI instead.
-      # - name: Decode Keystore
-      #   uses: timheuer/base64-to-file@v2
-      #   with:
-      #     fileName: 'foss_keystore.jks'
-      #     fileDir: 'androidApp/keystore/'
-      #     encodedString: ${{ secrets.KEYSTORE_FOSS }}
-
       # checkFossClasspath runs in the same invocation as the build, so a proprietary dependency
-      # that crept back in fails the release rather than shipping to F-Droid.
+      # that crept back in fails this job rather than shipping in the FOSS APK.
       - name: Build FOSS APK
         run: |
           ./gradlew \
@@ -207,9 +200,6 @@ jobs:
         env:
           ORG_GRADLE_PROJECT_APP_VERSION: ${{ inputs.app_version }}
           CLIENT_BUILD_TOKEN: ${{ steps.build_token.outputs.token }}
-          # SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_FOSS_PASSWORD }}
-          # SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_FOSS_ALIAS }}
-          # SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_FOSS_PASSWORD }}
 
       - name: Upload FOSS APK
         uses: actions/upload-artifact@v7
@@ -219,7 +209,8 @@ jobs:
 
   release:
     name: Release
-    needs: [build-appbundle, build-foss-apk]
+    # Not build-foss-apk: a broken FOSS build must not hold back the Play release.
+    needs: [build-appbundle]
     runs-on: ubuntu-latest
     steps:
       - name: Download aab from build
@@ -232,11 +223,6 @@ jobs:
         with:
           name: whatsnew
           path: whatsnew
-
-      - name: Download FOSS apk from build
-        uses: actions/download-artifact@v8
-        with:
-          name: foss-apk
 
       - name: Build Changelog
         id: github_release
@@ -276,18 +262,18 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      # The FOSS APK is attached to the release because that is where F-Droid and IzzyOnDroid
-      # fetch builds from. The Play AAB stays off the release: it is not installable, and Play
-      # gets it through the deploy step below.
       - name: Create GitHub Release
         uses: mikepenz/action-gh-release@v3
         with:
-          body: ${{ steps.github_release.outputs.changelog }}
-          # Re-enable once the FOSS APK is signed (see build-foss-apk). Attaching the unsigned
-          # artifact would publish a file nobody can install, on the page F-Droid and IzzyOnDroid
-          # fetch from. Until then it is available as the `foss-apk` workflow artifact, to be
-          # signed with the F-Droid key out of band.
-          # files: androidApp-foss-release-unsigned.apk
+          body: |
+            ${{ steps.github_release.outputs.changelog }}
+
+            ## 📦 Android downloads
+
+            - `tabmates-play-${{ inputs.app_version }}.apk`: with push notifications, delivered through Google Play services
+            - `tabmates-foss-${{ inputs.app_version }}.apk`: without any Google libraries, no push notifications
+
+            You can switch between the two. Neither can update an installation from the Play Store, or the other way round, because the signatures differ.
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -299,3 +285,56 @@ jobs:
           releaseFiles: androidApp-play-release.aab
           track: production
           whatsNewDirectory: whatsnew/
+
+  # Signs both APKs with the dedicated GitHub key and attaches them to the release. One key for
+  # both, so users can switch between them; it is not the Play upload key. The Play AAB stays off
+  # the release because it is not installable.
+  #
+  # Last on purpose, and each APK on its own: a missing key or a broken FOSS build fails here
+  # without holding back the Play release or the other APK. Safe to re-run.
+  attach-apks:
+    name: Attach ${{ matrix.distribution }} APK
+    needs: [build-appbundle, build-foss-apk, release]
+    if: ${{ !cancelled() && needs.release.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        distribution: [play, foss]
+    steps:
+      - name: Download APK from build
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ matrix.distribution }}-apk
+          path: input
+
+      - name: Sign APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_GITHUB }}
+          STORE_PASSWORD: ${{ secrets.SIGNING_STORE_GITHUB_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.SIGNING_KEY_GITHUB_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.SIGNING_KEY_GITHUB_PASSWORD }}
+          APK: tabmates-${{ matrix.distribution }}-${{ inputs.app_version }}.apk
+        run: |
+          for NAME in KEYSTORE_BASE64 STORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [[ -z "${!NAME}" ]]; then
+              echo "::error::The GitHub signing secret behind $NAME is not set."
+              exit 1
+            fi
+          done
+          KEYSTORE="$RUNNER_TEMP/github.jks"
+          trap 'rm -f "$KEYSTORE"' EXIT
+          base64 -d <<< "$KEYSTORE_BASE64" > "$KEYSTORE"
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          # Replaces the upload-key signature Gradle put on the Play APK.
+          "$APKSIGNER" sign --ks "$KEYSTORE" --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:STORE_PASSWORD --key-pass env:KEY_PASSWORD \
+            --out "$APK" input/*.apk
+          "$APKSIGNER" verify --verbose --print-certs "$APK"
+
+      - name: Attach APK to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          APK: tabmates-${{ matrix.distribution }}-${{ inputs.app_version }}.apk
+        run: gh release upload "$GITHUB_REF_NAME" "$APK" --clobber --repo "$GITHUB_REPOSITORY"

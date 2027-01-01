@@ -164,12 +164,14 @@ internal fun SettingsScreen(
             VerticalSpacer(4.dp)
             SectionLabel(stringResource(Res.string.settings_section_preferences))
             ThemeCard(themeMode = state.themeMode, onThemeSelected = onThemeSelected)
-            NotificationsCard(
-                enabled = state.notificationsEnabled,
-                permissionBlocked = state.notificationsPermissionBlocked,
-                onToggle = onNotificationsToggle,
-                onOpenSettings = onOpenNotificationSettings,
-            )
+            if (state.notificationsAvailable) {
+                NotificationsCard(
+                    enabled = state.notificationsEnabled,
+                    permissionBlocked = state.notificationsPermissionBlocked,
+                    onToggle = onNotificationsToggle,
+                    onOpenSettings = onOpenNotificationSettings,
+                )
+            }
             VerticalSpacer(4.dp)
             SectionLabel(stringResource(Res.string.settings_section_about))
             AppVersionRow()
